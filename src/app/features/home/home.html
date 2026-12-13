@@ -1,0 +1,518 @@
+<section class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <span class="hero__pill">
+        <span class="badge-dot"></span>
+        Home fitness, reimagined
+        <app-icon name="arrow-right" [size]="14" />
+      </span>
+
+      <h1 class="hero__title">
+        Build Strength.<br />
+        Find Balance.<br />
+        <span class="hero__accent">Get Fit at Home.</span>
+      </h1>
+
+      <p class="hero__lead">
+        Discover smarter home workouts, daily fitness poses, and personalised challenges designed
+        to help you become stronger every day.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" routerLink="/workouts">
+          Start your workout <app-icon name="arrow-up-right" [size]="18" />
+        </a>
+        <a class="btn btn--outline btn--lg" routerLink="/daily-pose">
+          <app-icon name="sparkles" [size]="17" /> Explore daily poses
+        </a>
+      </div>
+
+      <div class="hero__proof">
+        <div class="hero__avatars" aria-hidden="true">
+          <span style="background: #d9c6a5">AO</span>
+          <span style="background: #c9d8c0">DR</span>
+          <span style="background: #c5d6e2">PS</span>
+          <span class="hero__avatars-more">+12k</span>
+        </div>
+        <div class="hero__proof-copy">
+          <div class="hero__stars">
+            @for (star of stars; track star) {
+              <app-icon name="star" [size]="13" />
+            }
+            <strong>4.9</strong>
+          </div>
+          <span>Loved by 12,000+ members training at home</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <span class="hero__orbit" aria-hidden="true"></span>
+      <span class="hero__blob" aria-hidden="true"></span>
+
+      <div class="hero__photo">
+        <div
+          class="hero__photo-img"
+          [style.background-image]="'url(' + todayPose().image + ')'"
+          role="img"
+          [attr.aria-label]="'Today\'s pose: ' + todayPose().name"
+        ></div>
+        <div class="hero__photo-top">
+          <span class="chip chip--glass"><span class="badge-dot"></span> Pose of the day</span>
+          <span class="hero__photo-time">{{ todayPose().durationSeconds }}s</span>
+        </div>
+        <div class="hero__photo-bottom">
+          <div>
+            <span>Today · {{ todayPose().category }}</span>
+            <strong>{{ todayPose().name }}</strong>
+          </div>
+          <a [routerLink]="['/daily-pose', todayPose().id]" aria-label="Open today's pose">
+            <app-icon name="arrow-up-right" [size]="20" />
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__float hero__float--streak">
+        <span class="hero__float-icon"><app-icon name="flame" [size]="19" /></span>
+        <div>
+          <span>This week</span>
+          <strong>{{ weekCompleted() }} of 7 poses</strong>
+        </div>
+      </div>
+
+      <div class="hero__float hero__float--workout">
+        <span class="hero__play"><app-icon name="play" [size]="16" /></span>
+        <div>
+          <span>Featured session</span>
+          <strong>{{ spotlightWorkout.title }}</strong>
+          <small>{{ spotlightWorkout.durationMinutes }} min · {{ spotlightWorkout.calories }} cal</small>
+        </div>
+        <a [routerLink]="['/workouts', spotlightWorkout.id]" aria-label="Open featured workout">
+          <app-icon name="chevron-right" [size]="18" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero__stats">
+      @for (stat of stats; track stat.label) {
+        <div class="hero__stat">
+          <strong>{{ stat.value }}</strong>
+          <span>{{ stat.label }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section pose-feature">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Signature daily pose</span>
+        <h2 class="section-title">One pose. Every day.<br />A stronger you.</h2>
+        <p class="section-sub">
+          A simple daily anchor for your fitness. Each day brings a new movement with clear
+          instructions, breathing cues and beginner-friendly modifications.
+        </p>
+      </div>
+      <a class="btn btn--outline" routerLink="/daily-pose">
+        Open the calendar <app-icon name="calendar-days" [size]="17" />
+      </a>
+    </div>
+
+    <div class="pose-feature__grid" appReveal>
+      <div class="pose-feature__media">
+        <div
+          class="pose-feature__image"
+          [style.background-image]="'url(' + todayPose().image + ')'"
+          role="img"
+          [attr.aria-label]="todayPose().name"
+        ></div>
+        <div class="pose-feature__overlay">
+          <span class="chip chip--glass">Today · {{ todayLabel }}</span>
+          @if (poseCompleted()) {
+            <span class="chip chip--lime"><app-icon name="circle-check" [size]="14" /> Completed</span>
+          } @else {
+            <span class="chip chip--glass">{{ todayPose().difficulty }}</span>
+          }
+        </div>
+        <div class="pose-feature__caption">
+          <span>{{ todayPose().category }}</span>
+          <strong>{{ todayPose().name }}</strong>
+          <span>{{ poseMuscles() }}</span>
+        </div>
+      </div>
+
+      <div class="pose-feature__panel">
+        <div class="pose-feature__chips">
+          <span class="chip chip--soft"><app-icon name="gauge" [size]="14" /> {{ todayPose().difficulty }}</span>
+          <span class="chip chip--soft"><app-icon name="timer" [size]="14" /> {{ todayPose().durationSeconds }} seconds</span>
+          <span class="chip chip--soft"><app-icon name="flame" [size]="14" /> ~{{ poseCalories() }} cal</span>
+        </div>
+
+        <h3>{{ todayPose().name }}</h3>
+        <p>{{ todayPose().summary }}</p>
+
+        <dl class="pose-feature__facts">
+          <div>
+            <dt>Target muscles</dt>
+            <dd>{{ poseMuscles() }}</dd>
+          </div>
+          <div>
+            <dt>Recommended</dt>
+            <dd>{{ todayPose().sets }} sets · {{ todayPose().reps }}</dd>
+          </div>
+          <div>
+            <dt>Calm streak</dt>
+            <dd>{{ poseStreak() }} {{ poseStreak() === 1 ? 'day' : 'days' }} of daily poses</dd>
+          </div>
+        </dl>
+
+        <div class="pose-feature__actions">
+          <a
+            class="btn btn--dark"
+            [routerLink]="['/daily-pose', todayPose().id]"
+            [attr.aria-label]="'View the full ' + todayPose().name + ' guide'"
+          >View the full guide</a>
+          <a class="btn btn--primary" [routerLink]="['/daily-pose', todayPose().id]">
+            <app-icon name="play" [size]="16" /> Start exercise
+          </a>
+        </div>
+
+        <div class="pose-feature__week">
+          @for (day of week(); track day.dateKey) {
+            <a
+              class="week-chip"
+              [class.is-today]="day.isToday"
+              [class.is-done]="day.isCompleted"
+              [routerLink]="['/daily-pose', day.pose.id]"
+              [attr.aria-label]="day.dayLabel + ': ' + day.pose.name + (day.isCompleted ? ' (completed)' : '')"
+            >
+              <span>{{ day.dayShort }}</span>
+              <span class="week-chip__dot">
+                @if (day.isCompleted) {
+                  <app-icon name="check" [size]="11" />
+                }
+              </span>
+              <small>{{ day.pose.name }}</small>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight categories-section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Popular workout categories</span>
+        <h2 class="section-title">Train the way you want.</h2>
+        <p class="section-sub">
+          From quick HIIT sessions to slow mobility flows — pick a lane and press play. New
+          sessions are added every month.
+        </p>
+      </div>
+      <a class="btn btn--outline" routerLink="/workouts">
+        Browse {{ workoutCount }} programs <app-icon name="arrow-up-right" [size]="17" />
+      </a>
+    </div>
+
+    <div class="categories">
+      @for (category of categories; track category.label; let index = $index) {
+        <a
+          class="category-card"
+          [routerLink]="['/workouts']"
+          [queryParams]="{ category: category.query }"
+          [appReveal]="index * 60"
+          [attr.aria-label]="'Browse ' + category.label + ' workouts'"
+        >
+          <span
+            class="category-card__image"
+            [style.background-image]="'url(' + category.image + ')'"
+            aria-hidden="true"
+          ></span>
+          <span class="category-card__shade" aria-hidden="true"></span>
+          <span class="category-card__index">0{{ index + 1 }}</span>
+          <span class="category-card__body">
+            <strong>{{ category.label }}</strong>
+            <span>{{ category.description }}</span>
+          </span>
+          <span class="category-card__arrow"><app-icon name="arrow-up-right" [size]="17" /></span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section featured">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Featured workout programs</span>
+        <h2 class="section-title">Structured sessions,<br />zero guesswork.</h2>
+        <p class="section-sub">
+          Every program is built with a warm-up-friendly structure, guided timers and clear
+          demonstrations so you can focus on moving well.
+        </p>
+      </div>
+      <a class="btn btn--outline" routerLink="/workouts">
+        See all workouts <app-icon name="arrow-right" [size]="17" />
+      </a>
+    </div>
+
+    <div class="featured__grid">
+      @for (workout of featured; track workout.id; let index = $index) {
+        <app-workout-card [workout]="workout" [appReveal]="index * 80" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section how">
+  <div class="container how__grid">
+    <div class="how__intro">
+      <span class="eyebrow eyebrow--lime">How FitAtHome works</span>
+      <h2 class="section-title">No guesswork.<br />Just press play.</h2>
+      <p>
+        You do not need a planner, a trainer or a pile of equipment. Open the app, choose today’s
+        focus and follow along. Every session tells you exactly what to do next.
+      </p>
+      <a class="btn btn--primary" routerLink="/workouts">
+        Find your first workout <app-icon name="arrow-right" [size]="17" />
+      </a>
+      <div class="how__note">
+        <app-icon name="shield-check" [size]="18" />
+        <span>Beginner modifications and safety cues are built into every session.</span>
+      </div>
+    </div>
+
+    <ol class="how__steps">
+      @for (step of howItWorks; track step.number) {
+        <li>
+          <span class="how__number">{{ step.number }}</span>
+          <span class="how__icon"><app-icon [name]="step.icon" [size]="21" /></span>
+          <div>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="section challenge-section">
+  <div class="container">
+    <div class="challenge-panel" appReveal>
+      <div class="challenge-panel__image" [style.background-image]="challengeImage" aria-hidden="true"></div>
+      <div class="challenge-panel__shade" aria-hidden="true"></div>
+
+      <div class="challenge-panel__copy">
+        <span class="eyebrow eyebrow--lime">Daily fitness challenge</span>
+        <h2>{{ todayChallenge().title }}</h2>
+        <p>{{ todayChallenge().description }}</p>
+
+        <div class="challenge-panel__meta">
+          <span class="chip chip--glass"><app-icon name="timer" [size]="14" /> {{ challengeClock() }}</span>
+          <span class="chip chip--glass"><app-icon name="target" [size]="14" /> {{ todayChallenge().targetLabel }}</span>
+          <span class="chip chip--glass"><app-icon name="gauge" [size]="14" /> {{ todayChallenge().difficulty }}</span>
+        </div>
+
+        <div class="challenge-panel__actions">
+          <a class="btn btn--primary" routerLink="/challenges">
+            {{ challengeCompleted() ? 'View completed challenge' : 'Start today’s challenge' }}
+            <app-icon name="arrow-up-right" [size]="17" />
+          </a>
+          <span class="challenge-panel__streak">
+            <app-icon name="flame" [size]="16" />
+            {{ challengeStreak() }} day challenge streak
+          </span>
+        </div>
+      </div>
+
+      <div class="challenge-panel__stats">
+        <div>
+          <span>Sets</span>
+          <strong>{{ todayChallenge().sets }}</strong>
+        </div>
+        <div>
+          <span>Est. burn</span>
+          <strong>{{ todayChallenge().calories }}<small> cal</small></strong>
+        </div>
+        <div>
+          <span>Badge</span>
+          <strong class="challenge-panel__badge">{{ todayChallenge().badgeLabel }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section why">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Why choose FitAtHome</span>
+        <h2 class="section-title">Built around your real life.</h2>
+      </div>
+      <p class="why__aside">
+        No commute. No intimidation. No complicated equipment. Just thoughtful movement you can
+        do in the space you already have.
+      </p>
+    </div>
+
+    <div class="why__grid">
+      @for (feature of whyFitAtHome; track feature.title; let index = $index) {
+        <article class="why__card" [appReveal]="index * 70">
+          <span class="why__icon"><app-icon [name]="feature.icon" [size]="22" /></span>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight benefits-section">
+  <div class="container">
+    <div class="benefits" appReveal>
+      <div class="benefits__intro">
+        <span class="eyebrow">Why it works</span>
+        <h2>Fitness that fits into life — not the other way around.</h2>
+        <p>
+          Lasting change comes from small, repeatable actions. FitAtHome is designed to make the
+          next session easy to start and easy to return to.
+        </p>
+        <a class="btn btn--dark" routerLink="/fitness-goals">
+          Set your fitness goal <app-icon name="target" [size]="17" />
+        </a>
+      </div>
+
+      <div class="benefits__list">
+        @for (benefit of benefits; track benefit.title) {
+          <div class="benefits__item">
+            <span class="benefits__icon"><app-icon [name]="benefit.icon" [size]="21" /></span>
+            <div>
+              <h3>{{ benefit.title }}</h3>
+              <p>{{ benefit.description }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section testimonials">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Member stories</span>
+        <h2 class="section-title">Real people. Real routines.</h2>
+      </div>
+      <p class="why__aside">
+        Progress looks different for everyone. These members started exactly where you are now.
+      </p>
+    </div>
+
+    <div class="testimonials__grid">
+      @for (testimonial of testimonials; track testimonial.name; let index = $index) {
+        <article class="testimonial" [appReveal]="index * 80">
+          <div class="testimonial__stars">
+            @for (star of stars; track star) {
+              <app-icon name="star" [size]="14" />
+            }
+          </div>
+          <app-icon name="quote" [size]="26" class="testimonial__quote" />
+          <p>“{{ testimonial.quote }}”</p>
+          <div class="testimonial__author">
+            <span class="testimonial__avatar" [style.background]="testimonial.accent">{{ testimonial.initials }}</span>
+            <div>
+              <strong>{{ testimonial.name }}</strong>
+              <span>{{ testimonial.role }} · {{ testimonial.location }}</span>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section membership-section">
+  <div class="container">
+    <div class="membership-section__head">
+      <span class="eyebrow">Membership</span>
+      <h2 class="section-title">Start free. Grow when you’re ready.</h2>
+      <p class="section-sub">
+        Everything you need to build a habit is free. Premium adds deeper programs, analytics and
+        challenges for when you want more structure.
+      </p>
+    </div>
+
+    <div class="plans-preview">
+      @for (plan of plans; track plan.id) {
+        <article class="plan-preview" [class.plan-preview--premium]="plan.highlighted">
+          @if (plan.highlighted) {
+            <span class="plan-preview__tag">Most popular</span>
+          }
+          <div class="plan-preview__head">
+            <h3>{{ plan.name }}</h3>
+            <p>{{ plan.tagline }}</p>
+          </div>
+          <div class="plan-preview__price">
+            @if (plan.monthlyPrice === 0) {
+              <strong>$0</strong><span>forever</span>
+            } @else {
+              <strong>${{ plan.monthlyPrice }}</strong><span>/ month</span>
+            }
+          </div>
+          <ul>
+            @for (feature of plan.features.slice(0, 4); track feature) {
+              <li><app-icon name="circle-check" [size]="16" /> {{ feature }}</li>
+            }
+          </ul>
+          <a
+            class="btn"
+            [class.btn--primary]="plan.highlighted"
+            [class.btn--outline]="!plan.highlighted"
+            routerLink="/membership"
+          >
+            {{ plan.cta }} <app-icon name="arrow-right" [size]="16" />
+          </a>
+        </article>
+      }
+    </div>
+
+    <p class="membership-section__note">
+      Pricing shown for the demo experience. No payment is taken in this build.
+      <a routerLink="/membership">Compare every feature</a>
+    </p>
+  </div>
+</section>
+
+<section class="section faq-section">
+  <div class="container faq-section__grid">
+    <div class="faq-section__intro">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="section-title">Questions,<br />answered.</h2>
+      <p class="section-sub">
+        Everything you need to know before your first session. Still curious? We are one email
+        away.
+      </p>
+      <div class="faq-section__help">
+        <span class="faq-section__help-icon"><app-icon name="message-circle" [size]="20" /></span>
+        <div>
+          <span>Still curious?</span>
+          <a href="mailto:hello@fitathome.com">hello@fitathome.com</a>
+        </div>
+      </div>
+    </div>
+
+    <app-faq-accordion [items]="faqs" />
+  </div>
+</section>

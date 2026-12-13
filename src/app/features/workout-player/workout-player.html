@@ -1,0 +1,295 @@
+@if (workout(); as workout) {
+  @if (finished()) {
+    <div class="complete">
+      <div class="complete__glow" aria-hidden="true"></div>
+      <div class="complete__card">
+        <span class="complete__badge"><app-icon name="trophy" [size]="30" /></span>
+        <span class="eyebrow eyebrow--muted">Session complete</span>
+        <h1>{{ workout.title }}</h1>
+        <p>
+          That is {{ sessionMinutes() }} minutes of intentional movement logged. Your streaks, charts
+          and badges have been updated.
+        </p>
+
+        <div class="complete__stats">
+          <div>
+            <span>Time</span>
+            <strong>{{ elapsedClock() }}</strong>
+          </div>
+          <div>
+            <span>Calories</span>
+            <strong>{{ workout.calories }}</strong>
+          </div>
+          <div>
+            <span>Exercises</span>
+            <strong>{{ exercises().length }}</strong>
+          </div>
+          <div>
+            <span>Sets</span>
+            <strong>{{ totalSets() }}</strong>
+          </div>
+        </div>
+
+        @if (newBadges().length > 0) {
+          <div class="complete__badges">
+            <span class="complete__badges-label"><app-icon name="sparkles" [size]="15" /> New badges</span>
+            <div>
+              @for (badge of newBadges(); track badge.id) {
+                <span class="badge-pill">
+                  <app-icon [name]="badge.icon" [size]="15" /> {{ badge.title }}
+                </span>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="complete__actions">
+          @if (auth.isAuthenticated()) {
+            <a class="btn btn--primary" routerLink="/dashboard">
+              View my progress <app-icon name="chart-line" [size]="17" />
+            </a>
+          } @else {
+            <a class="btn btn--primary" routerLink="/register">
+              Save your progress <app-icon name="arrow-up-right" [size]="17" />
+            </a>
+          }
+          <button type="button" class="btn btn--outline" (click)="restart()">
+            <app-icon name="rotate-ccw" [size]="16" /> Do it again
+          </button>
+          <a class="btn btn--outline" [routerLink]="['/workouts', workout.id]">Back to workout</a>
+        </div>
+
+        <a class="complete__browse" routerLink="/workouts">
+          Browse more workouts <app-icon name="arrow-right" [size]="15" />
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="player">
+      <div class="player__bg" [style.background-image]="'url(' + (phase()?.image ?? workout.image) + ')'" aria-hidden="true"></div>
+      <div class="player__bg-shade" aria-hidden="true"></div>
+
+      <header class="player__bar">
+        <a class="player__close" [routerLink]="['/workouts', workout.id]" aria-label="Leave workout">
+          <app-icon name="x" [size]="19" />
+        </a>
+
+        <div class="player__bar-copy">
+          <span>{{ workout.title }}</span>
+          <small>{{ phase()?.subtitle }}</small>
+        </div>
+
+        <div class="player__bar-progress" aria-hidden="true">
+          <span [style.width.%]="overallPercent()"></span>
+        </div>
+
+        <div class="player__bar-actions">
+          <button
+            type="button"
+            class="player__icon-btn"
+            [class.is-off]="!soundOn()"
+            [attr.aria-pressed]="soundOn()"
+            [attr.aria-label]="soundOn() ? 'Mute timer sounds' : 'Unmute timer sounds'"
+            (click)="toggleSound()"
+          >
+            <app-icon name="volume-2" [size]="18" />
+          </button>
+          <button
+            type="button"
+            class="player__end"
+            [disabled]="!started()"
+            (click)="requestEnd()"
+          >
+            End session
+          </button>
+        </div>
+      </header>
+
+      <div class="player__stage">
+        <div class="player__content">
+          <main class="player__main">
+            <div class="player__phase">
+              <span class="player__phase-dot" [class.is-rest]="phase()?.kind === 'rest'"></span>
+              {{ phaseLabel() }}
+              @if (started() && !running()) {
+                <span class="player__paused">Paused</span>
+              }
+            </div>
+
+            <h1>{{ phase()?.title }}</h1>
+            <p class="player__reps">{{ phase()?.reps }}</p>
+            <p class="player__subtitle">{{ phase()?.subtitle }}</p>
+
+            <app-timer
+              [total]="phase()?.duration ?? 1"
+              [remaining]="remaining()"
+              [variant]="phase()?.kind === 'rest' ? 'rest' : 'work'"
+              [label]="phaseLabel()"
+              [size]="286"
+            />
+
+            <div class="player__controls">
+              <button
+                type="button"
+                class="player__ctrl"
+                aria-label="Previous interval"
+                [disabled]="!started()"
+                (click)="previous()"
+              >
+                <app-icon name="skip-forward" [size]="19" class="flip" />
+              </button>
+
+              <button
+                type="button"
+                class="player__play"
+                [attr.aria-label]="running() ? 'Pause workout' : 'Play workout'"
+                (click)="started() ? togglePause() : begin()"
+              >
+                <app-icon [name]="running() ? 'pause' : 'play'" [size]="26" />
+              </button>
+
+              <button
+                type="button"
+                class="player__ctrl"
+                aria-label="Skip interval"
+                [disabled]="!started()"
+                (click)="skip()"
+              >
+                <app-icon name="skip-forward" [size]="19" />
+              </button>
+            </div>
+
+            <ul class="player__cues">
+              @for (cue of phase()?.cues ?? []; track cue) {
+                <li><app-icon name="check" [size]="13" /> {{ cue }}</li>
+              }
+            </ul>
+
+            @if (started()) {
+              <div class="player__hint">
+                <span><kbd>Space</kbd> pause</span>
+                <span><kbd>→</kbd> skip</span>
+                <span><kbd>←</kbd> back</span>
+              </div>
+            }
+          </main>
+
+          <aside class="player__rail">
+            @if (nextPhase(); as next) {
+              <div class="player__next">
+                <span class="player__next-label">Up next</span>
+                <div class="player__next-card">
+                  <span
+                    class="player__next-img"
+                    [style.background-image]="'url(' + next.image + ')'"
+                    aria-hidden="true"
+                  ></span>
+                  <div>
+                    <strong>{{ next.title }}</strong>
+                    <small>{{ next.kind === 'rest' ? 'Rest' : next.kind === 'prep' ? 'Get ready' : next.subtitle }}</small>
+                  </div>
+                  <span class="player__next-time">{{ next.duration }}s</span>
+                </div>
+              </div>
+            }
+
+            <div class="player__list">
+              <div class="player__list-head">
+                <span>Session</span>
+                <small>{{ exercises().length }} exercises · {{ totalLabel() }}</small>
+              </div>
+
+              <ol>
+                @for (entry of exercises(); track entry.exerciseId; let index = $index) {
+                  <li>
+                    <button
+                      type="button"
+                      class="player__exercise"
+                      [class.is-active]="exerciseStatus(index) === 'active'"
+                      [class.is-done]="exerciseStatus(index) === 'done'"
+                      [disabled]="!started()"
+                      (click)="jumpToExercise(index)"
+                    >
+                      <span class="player__exercise-state">
+                        @if (exerciseStatus(index) === 'done') {
+                          <app-icon name="check" [size]="12" />
+                        } @else {
+                          {{ index + 1 }}
+                        }
+                      </span>
+                      <span class="player__exercise-copy">
+                        <strong>{{ entry.name }}</strong>
+                        <small>{{ entry.sets }} × {{ entry.reps }}</small>
+                      </span>
+                      <span class="player__exercise-time">{{ entry.sets * entry.workSeconds }}s</span>
+                    </button>
+                  </li>
+                }
+              </ol>
+            </div>
+
+            <a class="player__back" [routerLink]="['/workouts', workout.id]">
+              <app-icon name="arrow-left" [size]="15" /> Workout details
+            </a>
+          </aside>
+        </div>
+      </div>
+
+      @if (!started()) {
+        <div class="intro">
+          <div class="intro__card">
+            <span class="intro__icon"><app-icon name="play" [size]="24" /></span>
+            <span class="eyebrow eyebrow--lime">Guided session</span>
+            <h2>{{ workout.title }}</h2>
+            <p>{{ workout.description }}</p>
+
+            <div class="intro__stats">
+              <div><strong>{{ totalLabel() }}</strong><span>session</span></div>
+              <div><strong>{{ exercises().length }}</strong><span>exercises</span></div>
+              <div><strong>{{ workout.calories }}</strong><span>est. cal</span></div>
+            </div>
+
+            <div class="intro__equipment">
+              <app-icon name="dumbbell" [size]="16" />
+              <span>{{ workout.equipment.join(' · ') }}</span>
+            </div>
+
+            <button type="button" class="btn btn--primary btn--lg btn--block" (click)="begin()">
+              Begin workout <app-icon name="play" [size]="18" />
+            </button>
+
+            <p class="intro__note">
+              A five-second countdown gives you time to get into position. You can pause, skip or end
+              the session at any point.
+            </p>
+
+            <a class="intro__leave" [routerLink]="['/workouts', workout.id]">Leave and go back</a>
+          </div>
+        </div>
+      }
+
+      <app-modal
+        [open]="endOpen()"
+        title="End this session?"
+        subtitle="Anything you have completed so far will be logged to your activity history."
+        size="sm"
+        (closed)="closeEnd()"
+      >
+        <div class="end-actions">
+          <button type="button" class="btn btn--outline" (click)="closeEnd()">Keep going</button>
+          <button type="button" class="btn btn--dark" (click)="endAndLog()">End and log workout</button>
+        </div>
+      </app-modal>
+    </div>
+  }
+} @else {
+  <div class="player-missing">
+    <app-empty-state
+      icon="dumbbell"
+      title="We could not start that session"
+      message="The workout may have been renamed or the link is incomplete. Choose another from the library."
+    >
+      <a class="btn btn--primary" routerLink="/workouts">Back to the library</a>
+    </app-empty-state>
+  </div>
+}

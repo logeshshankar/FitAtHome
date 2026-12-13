@@ -1,0 +1,166 @@
+<header class="page-hero page-hero--soft">
+  <div class="container">
+    <div class="library-hero">
+      <div>
+        <span class="eyebrow">Workout library</span>
+        <h1 class="page-title">Find your next session.</h1>
+        <p class="page-lead">
+          {{ total }} guided home workouts, from twelve-minute mobility resets to full-body strength
+          sessions. Filter by focus, level or the time you actually have today.
+        </p>
+
+        <div class="page-hero__actions">
+          <a class="btn btn--dark" routerLink="/programs">
+            Follow a program <app-icon name="calendar-days" [size]="17" />
+          </a>
+          <a class="btn btn--outline" routerLink="/daily-pose">
+            <app-icon name="sparkles" [size]="16" /> Today’s pose
+          </a>
+        </div>
+      </div>
+
+      <aside class="library-hero__aside">
+        <span class="library-hero__stat"><strong>{{ total }}</strong> workouts</span>
+        <span class="library-hero__stat"><strong>{{ featured.length }}</strong> featured</span>
+        <span class="library-hero__stat"><strong>4.9</strong> member rating</span>
+        <p>No gym required. Every session lists its equipment, modifications and safety cues.</p>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="toolbar library-toolbar">
+      <label class="toolbar__search">
+        <span class="sr-only">Search workout library</span>
+        <app-icon name="search" [size]="17" />
+        <input
+          class="input"
+          type="search"
+          placeholder="Search workouts, muscles or goals…"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+        />
+      </label>
+
+      <label class="toolbar__select">
+        <span class="sr-only">Filter by difficulty</span>
+        <select
+          class="select"
+          [value]="difficulty()"
+          (change)="setDifficulty($any($event.target).value)"
+        >
+          <option value="All">All levels</option>
+          @for (level of difficulties; track level) {
+            <option [value]="level">{{ level }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="toolbar__select">
+        <span class="sr-only">Sort workouts</span>
+        <select class="select" [value]="sort()" (change)="setSort($any($event.target).value)">
+          <option value="recommended">Recommended</option>
+          <option value="duration-asc">Shortest first</option>
+          <option value="duration-desc">Longest first</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="library-meta">
+      <div class="chip-row">
+        <button
+          type="button"
+          class="chip-filter"
+          [class.is-active]="category() === 'All'"
+          (click)="setCategory('All')"
+        >
+          All workouts
+        </button>
+        @for (item of categories; track item) {
+          <button
+            type="button"
+            class="chip-filter"
+            [class.is-active]="category() === item"
+            (click)="setCategory(item)"
+          >
+            {{ item }}
+          </button>
+        }
+      </div>
+
+      <span class="library-meta__count">
+        <app-icon name="sliders" [size]="14" /> {{ resultLabel() }}
+        @if (hasFilters()) {
+          <button type="button" class="library-meta__clear" (click)="clearFilters()">Clear</button>
+        }
+      </span>
+    </div>
+
+    @if (results().length > 0) {
+      <div class="workout-grid">
+        @for (workout of results(); track workout.id; let index = $index) {
+          <app-workout-card [workout]="workout" [appReveal]="(index % 3) * 70" />
+        }
+      </div>
+    } @else {
+      <div class="library-empty">
+        <span class="library-empty__icon"><app-icon name="search" [size]="26" /></span>
+        <h2>No workouts match yet</h2>
+        <p>
+          Try a broader category, a different difficulty or a shorter search term. There is a session
+          for almost every mood and time budget.
+        </p>
+        <div class="library-empty__actions">
+          <button type="button" class="btn btn--primary" (click)="clearFilters()">
+            Clear all filters
+          </button>
+          <a class="btn btn--outline" routerLink="/programs">Browse programs</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section guidance">
+  <div class="container">
+    <div class="guidance__panel">
+      <div class="guidance__copy">
+        <span class="eyebrow eyebrow--lime">Not sure where to start?</span>
+        <h2>Three ways to choose the right session.</h2>
+        <p>
+          New to training at home? Start short and simple. Experienced? Pick by focus. Short on time?
+          Let the duration filter do the thinking.
+        </p>
+        <a class="btn btn--primary" routerLink="/fitness-goals">
+          Match workouts to my goal <app-icon name="target" [size]="17" />
+        </a>
+      </div>
+
+      <div class="guidance__list">
+        <div>
+          <span>01</span>
+          <div>
+            <strong>By time</strong>
+            <p>Fifteen minutes is enough for a complete session. Filter shortest first.</p>
+          </div>
+        </div>
+        <div>
+          <span>02</span>
+          <div>
+            <strong>By level</strong>
+            <p>Beginner sessions keep the ranges small and the rest generous.</p>
+          </div>
+        </div>
+        <div>
+          <span>03</span>
+          <div>
+            <strong>By focus</strong>
+            <p>Choose core, upper body, lower body, mobility or a full-body blend.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

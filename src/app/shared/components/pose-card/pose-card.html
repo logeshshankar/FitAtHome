@@ -1,0 +1,33 @@
+<article class="pcard">
+  <a class="pcard__media" [routerLink]="['/daily-pose', exercise().id]" [attr.aria-label]="'View ' + exercise().name">
+    <span class="pcard__image" [style]="background()"></span>
+    <span class="pcard__top">
+      <span class="chip chip--glass">{{ exercise().category }}</span>
+      @if (isToday()) {
+        <span class="chip chip--lime">Today</span>
+      }
+    </span>
+    <span class="pcard__duration"><app-icon name="timer" [size]="14" /> {{ exercise().durationSeconds }}s</span>
+  </a>
+
+  <div class="pcard__body">
+    <div class="pcard__meta">
+      <span [class]="'pcard__level ' + levelClass()">{{ exercise().difficulty }}</span>
+      <span class="pcard__dot"></span>
+      <span>{{ exercise().sets }} sets · {{ exercise().reps }}</span>
+    </div>
+
+    <h3>
+      <a [routerLink]="['/daily-pose', exercise().id]">{{ exercise().name }}</a>
+    </h3>
+
+    @if (showSummary()) {
+      <p>{{ exercise().summary }}</p>
+    }
+
+    <div class="pcard__footer">
+      <span class="pcard__muscles"><app-icon name="target" [size]="14" /> {{ muscles() }}</span>
+      <span class="pcard__cal"><app-icon name="flame" [size]="13" /> {{ calories() }} cal</span>
+    </div>
+  </div>
+</article>

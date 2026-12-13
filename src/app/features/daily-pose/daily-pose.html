@@ -1,0 +1,251 @@
+<header class="page-hero page-hero--soft">
+  <div class="container">
+    <span class="eyebrow">Your daily anchor</span>
+    <h1 class="page-title">Daily workout pose</h1>
+    <p class="page-lead">
+      One movement, every day. Follow along with clear instructions and modifications, then log it
+      to keep your streak alive. The schedule is fixed and repeats weekly, so you always know what
+      is coming next.
+    </p>
+
+    <div class="page-hero__actions">
+      <a class="btn btn--dark" [routerLink]="['/daily-pose', todayPose().id]">
+        Full instructions <app-icon name="book-open" [size]="17" />
+      </a>
+      <a class="btn btn--outline" routerLink="/challenges">
+        Today’s challenge <app-icon name="target" [size]="17" />
+      </a>
+      <span class="pose-streak">
+        <app-icon name="flame" [size]="16" />
+        {{ streak() }} {{ streak() === 1 ? 'day' : 'days' }} current streak
+      </span>
+    </div>
+  </div>
+</header>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="daily-hero" appReveal>
+      <div class="daily-hero__media">
+        <div
+          class="daily-hero__image"
+          [style.background-image]="'url(' + todayPose().image + ')'"
+          role="img"
+          [attr.aria-label]="'Demonstration of ' + todayPose().name"
+        ></div>
+        <div class="daily-hero__top">
+          <span class="chip chip--glass"><span class="badge-dot"></span> Today · {{ todayLabel }}</span>
+          @if (isCompleted()) {
+            <span class="chip chip--lime"><app-icon name="circle-check" [size]="14" /> Completed</span>
+          } @else {
+            <span class="chip chip--glass">{{ todayPose().difficulty }}</span>
+          }
+        </div>
+        <div class="daily-hero__caption">
+          <span>{{ todayPose().category }}</span>
+          <strong>{{ todayPose().name }}</strong>
+          <span>{{ muscles() }}</span>
+        </div>
+      </div>
+
+      <div class="daily-hero__body">
+        <div class="daily-hero__stats">
+          <div>
+            <span>Hold / set</span>
+            <strong>{{ todayPose().durationSeconds }}s</strong>
+          </div>
+          <div>
+            <span>Rounds</span>
+            <strong>{{ todayPose().sets }}</strong>
+          </div>
+          <div>
+            <span>Est. burn</span>
+            <strong>{{ calories() }}<small> cal</small></strong>
+          </div>
+          <div>
+            <span>This week</span>
+            <strong>{{ weekCompleted() }}/7</strong>
+          </div>
+        </div>
+
+        <h2>{{ todayPose().name }}</h2>
+        <p>{{ todayPose().summary }}</p>
+
+        <div class="daily-hero__chips">
+          <span class="chip chip--soft"><app-icon name="gauge" [size]="14" /> {{ todayPose().difficulty }}</span>
+          <span class="chip chip--soft"><app-icon name="repeat" [size]="14" /> {{ todayPose().reps }}</span>
+          <span class="chip chip--soft"><app-icon name="dumbbell" [size]="14" /> {{ todayPose().equipment[0] }}</span>
+        </div>
+
+        <div class="daily-hero__actions">
+          <button
+            type="button"
+            class="btn btn--primary"
+            [disabled]="isCompleted()"
+            (click)="completeToday()"
+          >
+            @if (isCompleted()) {
+              <app-icon name="check-check" [size]="17" /> Pose completed today
+            } @else {
+              <app-icon name="circle-check" [size]="17" /> Mark today’s pose complete
+            }
+          </button>
+          <a class="btn btn--outline" [routerLink]="['/daily-pose', todayPose().id]">
+            How to do it
+          </a>
+        </div>
+
+        <div class="daily-hero__week" aria-label="This week's daily poses">
+          @for (day of week(); track day.dateKey) {
+            <a
+              class="daily-day"
+              [class.is-today]="day.isToday"
+              [class.is-done]="day.isCompleted"
+              [class.is-past]="day.isPast"
+              [routerLink]="['/daily-pose', day.pose.id]"
+              [attr.aria-label]="day.dayLabel + ': ' + day.pose.name + (day.isCompleted ? ' — completed' : '')"
+            >
+              <span>{{ day.dayShort }}</span>
+              <span class="daily-day__dot">
+                @if (day.isCompleted) {
+                  <app-icon name="check" [size]="11" />
+                } @else {
+                  <span></span>
+                }
+              </span>
+              <small>{{ day.pose.name }}</small>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Coming up</span>
+        <h2 class="section-title">The next six days.</h2>
+        <p class="section-sub">
+          Preview what is coming so you can plan around the movements that need a little more space.
+        </p>
+      </div>
+      <span class="chip chip--soft"><app-icon name="calendar-days" [size]="15" /> Weekly rotation</span>
+    </div>
+
+    <div class="upcoming-row">
+      @for (day of upcoming(); track day.dateKey; let index = $index) {
+        <a
+          class="upcoming-card"
+          [routerLink]="['/daily-pose', day.pose.id]"
+          [appReveal]="index * 60"
+        >
+          <span class="upcoming-card__day">{{ day.dayShort }}</span>
+          <span class="upcoming-card__date">{{ day.date.getDate() }}</span>
+          <span
+            class="upcoming-card__image"
+            [style.background-image]="'url(' + day.pose.image + ')'"
+            aria-hidden="true"
+          ></span>
+          <span class="upcoming-card__body">
+            <strong>{{ day.pose.name }}</strong>
+            <small>{{ day.pose.category }}</small>
+          </span>
+          <span class="upcoming-card__arrow"><app-icon name="arrow-up-right" [size]="14" /></span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section library">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Movement library</span>
+        <h2 class="section-title">Every pose, explained.</h2>
+        <p class="section-sub">
+          Browse all {{ exercises.all.length }} movements, filter by the area you want to train, and
+          open any pose for step-by-step guidance.
+        </p>
+      </div>
+      <span class="chip chip--soft"><app-icon name="list-checks" [size]="15" /> {{ resultLabel() }}</span>
+    </div>
+
+    <div class="library__toolbar toolbar">
+      <label class="toolbar__search">
+        <span class="sr-only">Search poses</span>
+        <app-icon name="search" [size]="17" />
+        <input
+          class="input"
+          type="search"
+          placeholder="Search poses or muscles…"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+        />
+      </label>
+
+      <label class="toolbar__select">
+        <span class="sr-only">Filter by difficulty</span>
+        <select
+          class="select"
+          [value]="difficulty()"
+          (change)="setDifficulty($any($event.target).value)"
+        >
+          <option value="All">All levels</option>
+          @for (level of difficulties; track level) {
+            <option [value]="level">{{ level }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="chip-row library__chips">
+      <button
+        type="button"
+        class="chip-filter"
+        [class.is-active]="category() === 'All'"
+        (click)="setCategory('All')"
+      >
+        All areas
+      </button>
+      @for (item of categories; track item) {
+        <button
+          type="button"
+          class="chip-filter"
+          [class.is-active]="category() === item"
+          (click)="setCategory(item)"
+        >
+          {{ item }}
+        </button>
+      }
+    </div>
+
+    @if (filtered().length > 0) {
+      <div class="pose-grid">
+        @for (exercise of filtered(); track exercise.id; let index = $index) {
+          <app-pose-card
+            [exercise]="exercise"
+            [isToday]="exercise.id === todayPose().id"
+            [appReveal]="(index % 3) * 60"
+          />
+        }
+      </div>
+    } @else {
+      <div class="library__empty">
+        <app-icon name="search" [size]="26" />
+        <h3>No poses match those filters</h3>
+        <p>Try a different area, difficulty or search term.</p>
+        <button
+          type="button"
+          class="btn btn--outline btn--sm"
+          (click)="setQuery(''); setCategory('All'); setDifficulty('All')"
+        >
+          Clear filters
+        </button>
+      </div>
+    }
+  </div>
+</section>

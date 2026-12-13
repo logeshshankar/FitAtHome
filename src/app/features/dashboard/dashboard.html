@@ -1,0 +1,312 @@
+@if (auth.currentUser(); as user) {
+  <header class="dash-hero">
+    <div class="container">
+      <div class="dash-hero__top">
+        <div class="dash-hero__user">
+          <app-avatar [name]="user.fullName" [src]="user.avatar" [size]="58" />
+          <div>
+            <span class="dash-hero__greeting">{{ greetingText }}, {{ firstName() }}</span>
+            <h1>Your progress, in one place.</h1>
+            <p>{{ todayLabel }} · {{ user.plan === 'premium' ? 'Premium member' : 'Free member' }}</p>
+          </div>
+        </div>
+
+        <div class="dash-hero__actions">
+          <a class="btn btn--primary" routerLink="/workouts">
+            <app-icon name="play" [size]="17" /> Start a workout
+          </a>
+          <a class="btn btn--outline" routerLink="/fitness-goals">
+            <app-icon name="target" [size]="17" /> My goal
+          </a>
+        </div>
+      </div>
+
+      <div class="dash-hero__stats">
+        <app-stat-card
+          label="Workouts"
+          [value]="summary().totalWorkouts.toString()"
+          hint="Guided sessions completed"
+          icon="dumbbell"
+          [dark]="true"
+        />
+        <app-stat-card
+          label="Active minutes"
+          [value]="minutesLabel(summary().totalMinutes)"
+          hint="All movement logged"
+          icon="clock"
+          [dark]="true"
+        />
+        <app-stat-card
+          label="Current streak"
+          [value]="summary().currentStreak + ' days'"
+          hint="Best streak counted from your history"
+          icon="flame"
+          [dark]="true"
+        />
+        <app-stat-card
+          label="Calories"
+          [value]="summary().totalCalories.toLocaleString()"
+          hint="Estimated total burn"
+          icon="zap"
+          [dark]="true"
+        />
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="container dash-grid">
+      <div class="dash-main">
+        <div class="panel chart-panel">
+          <div class="panel__head">
+            <div>
+              <h2>This week</h2>
+              <p>Minutes of movement across the last seven days</p>
+            </div>
+            <span class="chip chip--soft">{{ weeklyMinutes() }} min total</span>
+          </div>
+
+          @if (weeklyMinutes() > 0) {
+            <app-chart
+              type="bar"
+              [labels]="weeklyLabels()"
+              [values]="weeklyValues()"
+              label="Minutes"
+              suffix="min"
+              [height]="230"
+              ariaLabel="Bar chart of minutes of activity over the last seven days"
+            />
+          } @else {
+            <div class="chart-empty">
+              <app-icon name="chart-column" [size]="26" />
+              <h3>No movement logged this week</h3>
+              <p>One short session is enough to start the chart moving.</p>
+              <a class="btn btn--primary btn--sm" routerLink="/workouts">Find a session</a>
+            </div>
+          }
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="panel__head">
+            <div>
+              <h2>Six-month trend</h2>
+              <p>Your minutes month by month</p>
+            </div>
+            <span class="chip chip--soft">{{ summary().activeDays }} active days</span>
+          </div>
+
+          @if (hasHistory()) {
+            <app-chart
+              type="line"
+              [labels]="monthlyLabels()"
+              [values]="monthlyValues()"
+              label="Minutes"
+              suffix="min"
+              [height]="230"
+              ariaLabel="Line chart of total activity minutes across the last six months"
+            />
+          } @else {
+            <div class="chart-empty">
+              <app-icon name="chart-line" [size]="26" />
+              <h3>Your trend starts with one session</h3>
+              <p>Complete any workout, pose or challenge and the chart will update automatically.</p>
+            </div>
+          }
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Recent activity</h2>
+              <p>Everything you have completed, most recent first</p>
+            </div>
+            <a class="panel__link" routerLink="/workouts">
+              Log another <app-icon name="arrow-up-right" [size]="14" />
+            </a>
+          </div>
+
+          @if (recent().length > 0) {
+            <ul class="activity-list">
+              @for (record of recent(); track record.id) {
+                <li>
+                  <a [routerLink]="activityLink(record)" class="activity-row">
+                    <span [class]="'activity-row__icon activity-row__icon--' + record.type">
+                      <app-icon [name]="activityIcon(record.type)" [size]="18" />
+                    </span>
+                    <span class="activity-row__copy">
+                      <strong>{{ record.title }}</strong>
+                      <small>{{ activityTime(record) }} · {{ record.type }}</small>
+                    </span>
+                    <span class="activity-row__meta">
+                      <strong>{{ activityMinutes(record) }}</strong>
+                      <small>{{ record.calories }} cal</small>
+                    </span>
+                    <app-icon name="chevron-right" [size]="16" class="activity-row__arrow" />
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              icon="activity"
+              title="No activity yet"
+              message="Your first logged session will appear here. Start with today's pose — it takes less than a minute to begin."
+              [compact]="true"
+            >
+              <a class="btn btn--primary btn--sm" routerLink="/daily-pose">Open today’s pose</a>
+            </app-empty-state>
+          }
+        </div>
+      </div>
+
+      <aside class="dash-side">
+        <div class="side-today">
+          <div class="side-today__head">
+            <div>
+              <span class="side-today__label">Today</span>
+              <h2>Your daily plan</h2>
+            </div>
+            <span class="chip chip--lime">{{ todayActivity().length }} logged</span>
+          </div>
+
+          <a class="mini-card mini-card--pose" [routerLink]="['/daily-pose', todayPose().id]">
+            <span
+              class="mini-card__image"
+              [style.background-image]="'url(' + todayPose().image + ')'"
+              aria-hidden="true"
+            ></span>
+            <span class="mini-card__body">
+              <small>Daily pose</small>
+              <strong>{{ todayPose().name }}</strong>
+              <span>{{ todayPose().durationSeconds }}s · {{ todayPose().category }}</span>
+            </span>
+            <span class="mini-card__state" [class.is-done]="poseCompleted()">
+              <app-icon [name]="poseCompleted() ? 'check' : 'play'" [size]="14" />
+            </span>
+          </a>
+
+          <a class="mini-card mini-card--challenge" routerLink="/challenges">
+            <span class="mini-card__icon"><app-icon name="target" [size]="19" /></span>
+            <span class="mini-card__body">
+              <small>Daily challenge</small>
+              <strong>{{ todayChallenge().shortTitle }}</strong>
+              <span>{{ todayChallenge().targetLabel }} · {{ todayChallenge().badgeLabel }}</span>
+            </span>
+            <span class="mini-card__state" [class.is-done]="challengeCompleted()">
+              <app-icon [name]="challengeCompleted() ? 'check' : 'play'" [size]="14" />
+            </span>
+          </a>
+
+          @if (quickWorkout(); as quick) {
+            <a class="mini-card mini-card--quick" [routerLink]="['/workout-player', quick.id]">
+              <span class="mini-card__icon"><app-icon name="dumbbell" [size]="19" /></span>
+              <span class="mini-card__body">
+                <small>Shortest session</small>
+                <strong>{{ quick.title }}</strong>
+                <span>{{ quick.durationMinutes }} min · {{ quick.difficulty }}</span>
+              </span>
+              <span class="mini-card__state"><app-icon name="play" [size]="14" /></span>
+            </a>
+          }
+
+          <div class="side-today__week">
+            <div class="side-today__week-head">
+              <span>Weekly rhythm</span>
+              <strong>{{ activeThisWeek() }}/6 active days</strong>
+            </div>
+            <div class="progress-track">
+              <span [style.width.%]="weekGoalPercent()"></span>
+            </div>
+            <div class="side-today__dots">
+              @for (day of week(); track day.dateKey) {
+                <span
+                  [class.is-active]="day.activities > 0"
+                  [attr.title]="day.label + ': ' + day.activities + ' activities'"
+                >
+                  {{ day.shortLabel.charAt(0) }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="side-badges">
+          <div class="side-badges__head">
+            <div>
+              <span class="side-badges__label">Achievements</span>
+              <h2>{{ earnedCount() }} of {{ badges().length }} earned</h2>
+            </div>
+            <app-icon name="medal" [size]="22" />
+          </div>
+
+          <div class="side-badges__grid">
+            @for (item of badges().slice(0, 6); track item.badge.id) {
+              <div
+                class="mini-badge"
+                [class.is-earned]="item.earned"
+                [attr.title]="item.badge.title + ' — ' + item.badge.description"
+              >
+                <app-icon [name]="item.earned ? item.badge.icon : 'lock'" [size]="18" />
+                <span>{{ item.badge.title }}</span>
+              </div>
+            }
+          </div>
+
+          @if (nextBadge(); as next) {
+            <div class="side-badges__next">
+              <div class="side-badges__next-head">
+                <span>Next up: {{ next.badge.title }}</span>
+                <strong>{{ next.progress }}/{{ next.badge.target }}</strong>
+              </div>
+              <div class="progress-track">
+                <span [style.width.%]="badgePercent(next.progress, next.badge.target)"></span>
+              </div>
+            </div>
+          }
+
+          <a class="side-badges__link" routerLink="/workouts">
+            Keep earning badges <app-icon name="arrow-right" [size]="14" />
+          </a>
+        </div>
+
+        <div class="side-streak">
+          <span class="side-streak__icon"><app-icon name="flame" [size]="21" /></span>
+          <div>
+            <strong>{{ poseStreak() }} day pose streak</strong>
+            <p>Consistency is the whole game. One pose today keeps it alive.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--tight recommended">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__copy">
+          <span class="eyebrow">Recommended for you</span>
+          <h2 class="section-title">Based on your goal: {{ user.goal }}.</h2>
+        </div>
+        <a class="btn btn--outline btn--sm" routerLink="/workouts">
+          View all <app-icon name="arrow-right" [size]="15" />
+        </a>
+      </div>
+
+      <div class="recommended-grid">
+        @for (workout of recommended(); track workout.id) {
+          <app-workout-card [workout]="workout" />
+        }
+      </div>
+    </div>
+  </section>
+} @else {
+  <div class="container section">
+    <app-empty-state
+      icon="lock"
+      title="Sign in to see your dashboard"
+      message="Your progress is saved to your account. Sign in or create a free account to keep building momentum."
+    >
+      <a class="btn btn--primary" routerLink="/login">Log in</a>
+    </app-empty-state>
+  </div>
+}

@@ -1,0 +1,52 @@
+// Design tokens for FitAtHome
+$lime: #b7f34a;
+$lime-strong: #a5e232;
+$lime-soft: #eaf9c9;
+$dark: #171717;
+$dark-2: #222222;
+$dark-3: #2c2c2c;
+$bg: #f7f8f4;
+$surface: #ffffff;
+$text: #222222;
+$muted: #6b6e64;
+$border: #e8e8e3;
+
+:root {
+  --lime: #{$lime};
+  --lime-strong: #{$lime-strong};
+  --lime-soft: #{$lime-soft};
+  --dark: #{$dark};
+  --dark-2: #{$dark-2};
+  --dark-3: #{$dark-3};
+  --bg: #{$bg};
+  --surface: #{$surface};
+  --text: #{$text};
+  --muted: #{$muted};
+  --border: #{$border};
+  --border-dark: rgba(255, 255, 255, 0.1);
+
+  --font-display: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(23, 23, 23, 0.04);
+  --shadow-sm: 0 4px 18px -6px rgba(23, 23, 23, 0.1);
+  --shadow-md: 0 18px 44px -22px rgba(23, 23, 23, 0.28);
+  --shadow-lg: 0 32px 80px -34px rgba(23, 23, 23, 0.35);
+  --shadow-lime: 0 18px 40px -16px rgba(183, 243, 74, 0.55);
+
+  --container: 1240px;
+  --nav-height: 78px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+$bp-sm: 560px;
+$bp-md: 760px;
+$bp-lg: 980px;
+$bp-xl: 1180px;

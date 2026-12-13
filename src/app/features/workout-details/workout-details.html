@@ -1,0 +1,213 @@
+@if (workout(); as workout) {
+  <header class="workout-hero">
+    <div class="workout-hero__image" [style.background-image]="'url(' + workout.image + ')'" aria-hidden="true"></div>
+    <div class="workout-hero__shade" aria-hidden="true"></div>
+
+    <div class="container workout-hero__inner">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/workouts"><app-icon name="arrow-left" [size]="15" /> Workout library</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ workout.category }}</span>
+      </nav>
+
+      <div class="workout-hero__copy">
+        <div class="workout-hero__chips">
+          <span class="chip chip--glass">{{ workout.category }}</span>
+          <span class="chip chip--glass"><app-icon name="gauge" [size]="14" /> {{ workout.difficulty }}</span>
+          @if (workout.isPremium) {
+            <span class="chip chip--lime"><app-icon name="crown" [size]="13" /> Premium</span>
+          }
+        </div>
+
+        <h1>{{ workout.title }}</h1>
+        <p>{{ workout.description }}</p>
+
+        <div class="workout-hero__actions">
+          <a class="btn btn--primary btn--lg" [routerLink]="['/workout-player', workout.id]">
+            <app-icon name="play" [size]="18" /> Start workout
+          </a>
+          <button type="button" class="btn btn--ghost-light btn--lg" (click)="share()">
+            <app-icon name="share" [size]="17" /> Share
+          </button>
+        </div>
+
+        <div class="workout-hero__meta">
+          <span><app-icon name="clock" [size]="16" /> {{ workout.durationMinutes }} minutes</span>
+          <span><app-icon name="flame" [size]="16" /> {{ workout.calories }} calories</span>
+          <span><app-icon name="dumbbell" [size]="16" /> {{ workout.equipment.join(' · ') }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container workout-body">
+    <main class="workout-main">
+      @if (premiumLocked()) {
+        <div class="premium-note">
+          <span class="premium-note__icon"><app-icon name="crown" [size]="21" /></span>
+          <div>
+            <h2>Premium session</h2>
+            <p>
+              You can preview the full structure and start the guided player. Upgrade to save this
+              program to your personalised library and unlock the complete premium collection.
+            </p>
+          </div>
+          <a class="btn btn--dark btn--sm" routerLink="/membership">See Premium</a>
+        </div>
+      }
+
+      <section class="panel">
+        <div class="panel__head">
+          <div>
+            <h2>The session</h2>
+            <p>{{ resolved().length }} exercises · {{ totalSets() }} total sets</p>
+          </div>
+          <span class="chip chip--soft"><app-icon name="timer" [size]="14" /> ~{{ workout.durationMinutes }} min</span>
+        </div>
+
+        <ol class="exercise-list">
+          @for (entry of resolved(); track entry.exercise.id + $index; let index = $index) {
+            <li class="exercise-row">
+              <span class="exercise-row__number">{{ (index + 1).toString().padStart(2, '0') }}</span>
+              <a
+                class="exercise-row__thumb"
+                [style.background-image]="'url(' + entry.exercise.image + ')'"
+                [routerLink]="['/daily-pose', entry.exercise.id]"
+                [attr.aria-label]="'Open guide for ' + entry.exercise.name"
+              ></a>
+              <div class="exercise-row__copy">
+                <a [routerLink]="['/daily-pose', entry.exercise.id]">{{ entry.exercise.name }}</a>
+                <span>{{ entry.exercise.targetMuscles.slice(0, 3).join(' · ') }}</span>
+              </div>
+              <div class="exercise-row__sets">
+                <strong>{{ entry.sets }} × {{ entry.reps }}</strong>
+                <span>{{ clock(entry.workSeconds) }} work · {{ clock(entry.restSeconds) }} rest</span>
+              </div>
+            </li>
+          }
+        </ol>
+
+        <div class="session-split">
+          <div>
+            <span>Working time</span>
+            <strong>{{ clock(totalWork()) }}</strong>
+          </div>
+          <div>
+            <span>Rest time</span>
+            <strong>{{ clock(totalRest()) }}</strong>
+          </div>
+          <div>
+            <span>Total sets</span>
+            <strong>{{ totalSets() }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2>What you will gain</h2>
+        </div>
+        <ul class="benefit-list">
+          @for (benefit of workout.benefits; track benefit; let index = $index) {
+            <li>
+              <span class="benefit-list__icon"><app-icon name="check" [size]="14" /></span>
+              <p>{{ benefit }}</p>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Make it work for you</h2>
+        </div>
+        <div class="mod-grid">
+          @for (modification of workout.modifications; track modification; let index = $index) {
+            <div class="mod-item">
+              <span>{{ index + 1 }}</span>
+              <p>{{ modification }}</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="safety-note">
+        <span><app-icon name="shield-check" [size]="20" /></span>
+        <p>
+          Stop if you feel sharp pain, dizziness or unusual shortness of breath. Move at your own
+          pace, keep water nearby and give yourself permission to modify any movement.
+        </p>
+      </section>
+    </main>
+
+    <aside class="workout-side">
+      <div class="side-sticky">
+        <div class="side-start">
+          <span class="side-start__label">Ready when you are</span>
+          <h2>{{ workout.title }}</h2>
+          <div class="side-start__stats">
+            <div><strong>{{ workout.durationMinutes }}</strong><span>min</span></div>
+            <div><strong>{{ workout.calories }}</strong><span>cal</span></div>
+            <div><strong>{{ resolved().length }}</strong><span>moves</span></div>
+          </div>
+          <a class="btn btn--primary btn--block" [routerLink]="['/workout-player', workout.id]">
+            <app-icon name="play" [size]="17" /> Start guided session
+          </a>
+          <p class="side-start__note">
+            The player guides every set, rest and transition. You can pause or skip at any time.
+          </p>
+        </div>
+
+        <div class="side-card">
+          <h2>Session details</h2>
+          <dl>
+            <div><dt>Category</dt><dd>{{ workout.category }}</dd></div>
+            <div><dt>Level</dt><dd>{{ workout.difficulty }}</dd></div>
+            <div><dt>Equipment</dt><dd>{{ workout.equipment.join(', ') }}</dd></div>
+            <div><dt>Targets</dt><dd>{{ workout.targetMuscles.join(', ') }}</dd></div>
+          </dl>
+        </div>
+
+        <div class="side-card side-card--tip">
+          <app-icon name="info" [size]="20" />
+          <h2>Small tip</h2>
+          <p>
+            Take the first round slowly. Learning the movement pattern is more valuable than
+            finishing fast.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  @if (related().length > 0) {
+    <section class="section related">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__copy">
+            <span class="eyebrow">Keep the momentum</span>
+            <h2 class="section-title">You might also like.</h2>
+          </div>
+          <a class="btn btn--outline" routerLink="/workouts">
+            All workouts <app-icon name="arrow-right" [size]="17" />
+          </a>
+        </div>
+        <div class="related-grid">
+          @for (item of related(); track item.id) {
+            <app-workout-card [workout]="item" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+} @else {
+  <div class="container section">
+    <app-empty-state
+      icon="dumbbell"
+      title="Workout not found"
+      message="This session may have been renamed or the link is incomplete. The library has plenty more."
+    >
+      <a class="btn btn--primary" routerLink="/workouts">Back to the library</a>
+    </app-empty-state>
+  </div>
+}

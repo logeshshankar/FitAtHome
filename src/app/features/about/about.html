@@ -1,0 +1,251 @@
+<header class="page-hero page-hero--soft about-hero">
+  <div class="container">
+    <div class="about-hero__grid">
+      <div>
+        <span class="eyebrow">About FitAtHome</span>
+        <h1 class="page-title">Fitness that fits<br />the life you actually live.</h1>
+        <p class="page-lead">
+          FitAtHome started with a simple frustration: fitness advice assumes a gym, a free hour and
+          a version of you that has already got it together. We built the opposite — short, guided
+          sessions you can do between the rest of your day.
+        </p>
+
+        <div class="page-hero__actions">
+          <a class="btn btn--dark" routerLink="/workouts">
+            Explore workouts <app-icon name="dumbbell" [size]="17" />
+          </a>
+          <a class="btn btn--outline" routerLink="/daily-pose">
+            Start with today’s pose
+          </a>
+        </div>
+      </div>
+
+      <div class="about-hero__collage">
+        <div
+          class="about-hero__image about-hero__image--main"
+          [style.background-image]="'url(' + images.homeWorkout + ')'"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="about-hero__image about-hero__image--small"
+          [style.background-image]="'url(' + images.yogaStill + ')'"
+          aria-hidden="true"
+        ></div>
+        <div class="about-hero__badge">
+          <strong>12k+</strong>
+          <span>members moving at home</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="about-stats">
+  <div class="container about-stats__grid">
+    @for (stat of stats; track stat.label) {
+      <div class="about-stat">
+        <strong>{{ stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+        @if (stat.description) {
+          <p>{{ stat.description }}</p>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section">
+  <div class="container about-story">
+    <div class="about-story__image" [style.background-image]="'url(' + images.stretching + ')'" aria-hidden="true"></div>
+
+    <div class="about-story__copy">
+      <span class="eyebrow">Our story</span>
+      <h2 class="section-title">Built in a living room, for living rooms.</h2>
+      <p>
+        The first version of FitAtHome was a spreadsheet and a timer. One of us was recovering from
+        an injury and could not face another gym contract. The other was a new parent with twenty
+        unpredictable minutes a day. What we needed was not more motivation — it was less friction.
+      </p>
+      <p>
+        So we focused on the parts that make a home routine survive a real week: clear instructions,
+        honest difficulty levels, modifications that are genuinely easier, and a daily rhythm short
+        enough to keep on the busiest days.
+      </p>
+
+      <div class="about-story__points">
+        <div>
+          <span class="about-story__icon"><app-icon name="house" [size]="18" /></span>
+          <div>
+            <strong>Space-honest sessions</strong>
+            <p>Every movement is designed for a mat-sized area and everyday furniture.</p>
+          </div>
+        </div>
+        <div>
+          <span class="about-story__icon"><app-icon name="shield-check" [size]="18" /></span>
+          <div>
+            <strong>Guidance, not guesswork</strong>
+            <p>Positioning, breathing and safety cues are part of every exercise page.</p>
+          </div>
+        </div>
+        <div>
+          <span class="about-story__icon"><app-icon name="heart" [size]="18" /></span>
+          <div>
+            <strong>Progress over perfection</strong>
+            <p>Streaks and charts exist to encourage consistency, never to shame a missed day.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight values">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">What we believe</span>
+        <h2 class="section-title">Four principles, no gimmicks.</h2>
+      </div>
+    </div>
+
+    <div class="values__grid">
+      @for (value of values; track value.title; let index = $index) {
+        <article class="value-card" [appReveal]="index * 60">
+          <span class="value-card__icon"><app-icon [name]="value.icon" [size]="21" /></span>
+          <h3>{{ value.title }}</h3>
+          <p>{{ value.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section how-section">
+  <div class="container">
+    <div class="how-section__panel">
+      <div class="how-section__copy">
+        <span class="eyebrow eyebrow--lime">How it works</span>
+        <h2>Three steps. That is the whole system.</h2>
+        <p>
+          No onboarding maze, no ten-week theory course. Open the app, pick a session, follow the
+          guidance. The rest is repetition.
+        </p>
+        <a class="btn btn--primary" routerLink="/programs">
+          Browse programs <app-icon name="arrow-right" [size]="16" />
+        </a>
+      </div>
+
+      <div class="how-section__steps">
+        @for (step of steps; track step.number) {
+          <div>
+            <span class="how-section__number">{{ step.number }}</span>
+            <span class="how-section__icon"><app-icon [name]="step.icon" [size]="19" /></span>
+            <div>
+              <strong>{{ step.title }}</strong>
+              <p>{{ step.description }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight team">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">The people</span>
+        <h2 class="section-title">A small team with a small promise.</h2>
+        <p class="section-sub">
+          We are not trying to replace trainers or clinicians. We are trying to make the first ten
+          minutes of movement easier to start — and the second week easier to continue.
+        </p>
+      </div>
+    </div>
+
+    <div class="team__grid">
+      <article class="team-card">
+        <span class="team-card__avatar">AM</span>
+        <h3>Alex Morgan</h3>
+        <span class="team-card__role">Product & movement</span>
+        <p>Turns training experience into sessions that make sense in a living room.</p>
+      </article>
+      <article class="team-card">
+        <span class="team-card__avatar">PS</span>
+        <h3>Priya Sharma</h3>
+        <span class="team-card__role">Programs & education</span>
+        <p>Writes the cues, modifications and safety notes behind every exercise.</p>
+      </article>
+      <article class="team-card">
+        <span class="team-card__avatar">DR</span>
+        <h3>Daniel Reyes</h3>
+        <span class="team-card__role">Engineering</span>
+        <p>Builds the player, the timers and the progress views that keep the habit visible.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight voices">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Member voices</span>
+        <h2 class="section-title">What consistency feels like.</h2>
+      </div>
+    </div>
+
+    <div class="voices__grid">
+      @for (item of testimonials; track item.name) {
+        <figure class="voice-card">
+          <div class="voice-card__stars" aria-label="5 out of 5 stars">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <app-icon name="star" [size]="14" />
+            }
+          </div>
+          <blockquote>“{{ item.quote }}”</blockquote>
+          <figcaption>
+            <span class="voice-card__avatar" [style.background]="item.accent">{{ item.initials }}</span>
+            <div>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.role }} · {{ item.location }}</span>
+            </div>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section about-cta">
+  <div class="container">
+    <div class="about-cta__panel">
+      <div>
+        <span class="eyebrow eyebrow--lime">Your next ten minutes</span>
+        <h2>The best routine is the one that still fits tomorrow.</h2>
+        <p>
+          Start with today’s pose or a fifteen-minute session. No sign-up required to move — an
+          account simply keeps your streak and history.
+        </p>
+      </div>
+      <div class="about-cta__actions">
+        <a class="btn btn--primary" routerLink="/daily-pose">
+          Today’s pose <app-icon name="sparkles" [size]="16" />
+        </a>
+        <a class="btn btn--ghost-light" routerLink="/register">Create free account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="about-footnote">
+  <div class="container">
+    <p>
+      FitAtHome offers general fitness guidance, not medical advice. If you are pregnant, recovering
+      from injury or managing a health condition, speak with a qualified professional before starting
+      a new routine.
+    </p>
+    <span>© {{ year }} FitAtHome</span>
+  </div>
+</footer>

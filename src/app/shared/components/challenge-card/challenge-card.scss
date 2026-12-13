@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.ccard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s var(--ease);
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: #d9dcd0;
+  }
+}
+
+.ccard--today {
+  border-color: var(--lime);
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(183, 243, 74, 0.16) 0%, transparent 60%),
+    #fff;
+}
+
+.ccard--done {
+  background: #fbfcf7;
+}
+
+.ccard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ccard__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--dark);
+  color: var(--lime);
+}
+
+.ccard__chips {
+  display: flex;
+  gap: 6px;
+}
+
+.ccard h3 {
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+
+.ccard p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.81rem;
+  line-height: 1.6;
+}
+
+.ccard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #f1f2ec;
+  color: #888b81;
+  font-size: 0.69rem;
+  font-weight: 600;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.ccard__open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--dark);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--dark);
+    background: #fff;
+  }
+}
+
+.ccard--today .ccard__open {
+  border-color: transparent;
+  background: var(--dark);
+  color: #fff;
+}

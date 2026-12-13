@@ -1,0 +1,164 @@
+<header class="page-hero page-hero--soft">
+  <div class="container">
+    <div class="goals-hero">
+      <div>
+        <span class="eyebrow">Fitness goals</span>
+        <h1 class="page-title">Train for the thing you actually want.</h1>
+        <p class="page-lead">
+          Your goal shapes which sessions get recommended first, how programs are ordered and the
+          language across your dashboard. Pick the one that matters most for the next few months.
+        </p>
+      </div>
+
+      <div class="goals-hero__note">
+        <span class="goals-hero__note-icon"><app-icon name="info" [size]="18" /></span>
+        <div>
+          <strong>Goals can change</strong>
+          <p>
+            Pick one primary focus. You can always switch later — your workout history and streak
+            stay exactly where they are.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="goal-grid" role="radiogroup" aria-label="Choose your primary fitness goal">
+      @for (goal of goals; track goal.value; let index = $index) {
+        <button
+          type="button"
+          class="goal-card"
+          role="radio"
+          [attr.aria-checked]="selected() === goal.value"
+          [class.is-selected]="selected() === goal.value"
+          [appReveal]="index * 45"
+          (click)="choose(goal.value)"
+        >
+          <span class="goal-card__top">
+            <span class="goal-card__icon" [style.background]="goal.accent">
+              <app-icon [name]="goal.icon" [size]="21" />
+            </span>
+            <span class="goal-card__check">
+              @if (selected() === goal.value) {
+                <app-icon name="check" [size]="13" />
+              }
+            </span>
+          </span>
+
+          <strong>{{ goal.title }}</strong>
+          <p>{{ goal.description }}</p>
+
+          @if (isCurrent(goal.value)) {
+            <span class="goal-card__current">Current goal</span>
+          } @else {
+            <span class="goal-card__select">
+              Choose this goal <app-icon name="arrow-right" [size]="14" />
+            </span>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="goal-action">
+      <div class="goal-action__copy">
+        <span class="eyebrow eyebrow--muted">Selected</span>
+        <strong>{{ selectedGoal().title }}</strong>
+        <p>{{ selectedGoal().description }}</p>
+      </div>
+      <button type="button" class="btn btn--primary btn--lg" (click)="save()">
+        <app-icon name="target" [size]="18" /> Set as my goal
+      </button>
+    </div>
+
+    @if (saved()) {
+      <div class="goal-saved" role="status">
+        <app-icon name="circle-check" [size]="19" />
+        <p>
+          <strong>Goal saved.</strong> Your dashboard, recommended workouts and workout library are
+          now tuned to {{ selectedGoal().title }}.
+        </p>
+        <a class="btn btn--dark btn--sm" routerLink="/dashboard">Open dashboard</a>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section section--tight recommendations">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Matched to your goal</span>
+        <h2 class="section-title">Start with these sessions.</h2>
+        <p class="section-sub">
+          Handpicked for {{ selectedGoal().title.toLowerCase() }}. Every one is home-friendly and
+          lists its own modifications.
+        </p>
+      </div>
+      <a class="btn btn--outline" routerLink="/workouts">
+        Full library <app-icon name="arrow-right" [size]="16" />
+      </a>
+    </div>
+
+    <div class="recommendation-grid">
+      @for (workout of recommendations(); track workout.id) {
+        <app-workout-card [workout]="workout" />
+      }
+    </div>
+
+    @if (programMatches().length > 0) {
+      <div class="program-matches">
+        <div class="program-matches__head">
+          <h3>Programs that fit this goal</h3>
+          <a class="program-matches__link" routerLink="/programs">
+            All programs <app-icon name="arrow-right" [size]="14" />
+          </a>
+        </div>
+
+        <div class="program-matches__grid">
+          @for (program of programMatches(); track program.id) {
+            <a class="program-match" routerLink="/programs">
+              <span
+                class="program-match__image"
+                [style.background-image]="'url(' + program.image + ')'"
+                aria-hidden="true"
+              ></span>
+              <span class="program-match__copy">
+                <small>{{ program.level }} · {{ program.durationWeeks }} weeks</small>
+                <strong>{{ program.title }}</strong>
+                <span>{{ program.tagline }}</span>
+              </span>
+              <app-icon name="arrow-up-right" [size]="16" />
+            </a>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section goals-guide">
+  <div class="container">
+    <div class="goals-guide__panel">
+      <div class="goals-guide__copy">
+        <span class="eyebrow eyebrow--lime">Keep it honest</span>
+        <h2>A goal is a direction, not a deadline.</h2>
+        <p>
+          The most useful goal is one you can still care about on a low-motivation Tuesday. Choose
+          the outcome that matters, then let small repeatable sessions do the work.
+        </p>
+        <a class="btn btn--primary" routerLink="/workouts">
+          Find today’s session <app-icon name="dumbbell" [size]="17" />
+        </a>
+      </div>
+
+      <div class="goals-guide__steps">
+        <div><span>01</span><p>Pick one primary outcome — weight, strength, endurance, mobility or general health.</p></div>
+        <div><span>02</span><p>Follow the recommended sessions for two to three weeks before judging progress.</p></div>
+        <div><span>03</span><p>Revisit this page whenever your priorities change. Switching is normal.</p></div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,282 @@
+@if (exercise(); as pose) {
+  <header class="detail-hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/daily-pose"><app-icon name="arrow-left" [size]="15" /> Daily poses</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ pose.category }}</span>
+      </nav>
+
+      <div class="detail-hero__grid">
+        <div class="detail-hero__media">
+          <div
+            class="detail-hero__image"
+            [style.background-image]="'url(' + pose.image + ')'"
+            role="img"
+            [attr.aria-label]="'Demonstration of ' + pose.name"
+          ></div>
+          <div class="detail-hero__top">
+            @if (isTodayPose()) {
+              <span class="chip chip--lime"><span class="badge-dot"></span> Today’s pose</span>
+            } @else {
+              <span class="chip chip--glass">{{ pose.category }}</span>
+            }
+            @if (completedToday()) {
+              <span class="chip chip--glass"><app-icon name="check" [size]="13" /> Completed</span>
+            }
+          </div>
+        </div>
+
+        <div class="detail-hero__copy">
+          <span class="eyebrow">{{ pose.category }} · {{ pose.difficulty }}</span>
+          <h1>{{ pose.name }}</h1>
+          <p>{{ pose.description }}</p>
+
+          <div class="detail-hero__chips">
+            <span class="chip chip--soft"><app-icon name="timer" [size]="14" /> {{ pose.durationSeconds }}s per set</span>
+            <span class="chip chip--soft"><app-icon name="repeat" [size]="14" /> {{ pose.sets }} sets</span>
+            <span class="chip chip--soft"><app-icon name="flame" [size]="14" /> ~{{ calories() }} cal</span>
+            <span class="chip chip--soft"><app-icon name="target" [size]="14" /> {{ pose.targetMuscles[0] }}</span>
+          </div>
+
+          <div class="detail-hero__actions">
+            <button type="button" class="btn btn--primary" (click)="openPractice()">
+              <app-icon name="play" [size]="17" /> Start practice timer
+            </button>
+            <button
+              type="button"
+              class="btn btn--dark"
+              [disabled]="completedToday()"
+              (click)="complete()"
+            >
+              @if (completedToday()) {
+                <app-icon name="check-check" [size]="17" /> Logged today
+              } @else {
+                <app-icon name="circle-check" [size]="17" /> Mark complete
+              }
+            </button>
+            <button type="button" class="btn btn--outline" (click)="share()" aria-label="Copy a link to this pose">
+              <app-icon name="share" [size]="16" /> Share
+            </button>
+          </div>
+
+          <dl class="detail-hero__facts">
+            <div>
+              <dt>Starting position</dt>
+              <dd>{{ pose.startingPosition }}</dd>
+            </div>
+            <div>
+              <dt>Equipment</dt>
+              <dd>{{ pose.equipment.join(' · ') }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container detail-body">
+    <main class="detail-main">
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Step-by-step technique</h2>
+          <span class="chip chip--soft"><app-icon name="list-checks" [size]="14" /> {{ pose.instructions.length }} steps</span>
+        </div>
+        <ol class="steps">
+          @for (step of pose.instructions; track step; let index = $index) {
+            <li>
+              <span class="steps__number">{{ index + 1 }}</span>
+              <p>{{ step }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Form and posture</h2>
+        </div>
+        <div class="tips-grid">
+          <div class="tips-card tips-card--dark">
+            <span class="tips-card__icon"><app-icon name="shield-check" [size]="19" /></span>
+            <h3>Keep in mind</h3>
+            <ul>
+              @for (tip of pose.postureTips; track tip) {
+                <li><app-icon name="check" [size]="14" /> {{ tip }}</li>
+              }
+            </ul>
+          </div>
+          <div class="tips-card">
+            <span class="tips-card__icon"><app-icon name="wind" [size]="19" /></span>
+            <h3>Breathing</h3>
+            <ul>
+              @for (tip of pose.breathing; track tip) {
+                <li><app-icon name="wind" [size]="14" /> {{ tip }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Why this movement helps</h2>
+        </div>
+        <ul class="benefits-list">
+          @for (benefit of pose.benefits; track benefit; let index = $index) {
+            <li>
+              <span class="benefits-list__index">0{{ index + 1 }}</span>
+              <p>{{ benefit }}</p>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Common mistakes to avoid</h2>
+        </div>
+        <ul class="mistakes">
+          @for (mistake of pose.commonMistakes; track mistake) {
+            <li><app-icon name="x" [size]="15" /> {{ mistake }}</li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2>Make it easier or harder</h2>
+        </div>
+        <div class="tips-grid tips-grid--three">
+          @for (modification of pose.modifications; track modification; let index = $index) {
+            <div class="mod-card">
+              <span class="mod-card__level">Modification {{ index + 1 }}</span>
+              <p>{{ modification }}</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="panel panel--safety">
+        <div class="safety">
+          <span class="safety__icon"><app-icon name="shield" [size]="22" /></span>
+          <div>
+            <h2>Safety notes</h2>
+            <ul>
+              @for (note of pose.safety; track note) {
+                <li>{{ note }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <nav class="detail-nav" aria-label="More poses">
+        @if (neighbours().previous; as previous) {
+          <a class="detail-nav__link" [routerLink]="['/daily-pose', previous.id]">
+            <app-icon name="arrow-left" [size]="17" />
+            <span>
+              <small>Previous</small>
+              <strong>{{ previous.name }}</strong>
+            </span>
+          </a>
+        } @else {
+          <span></span>
+        }
+
+        @if (neighbours().next; as next) {
+          <a class="detail-nav__link detail-nav__link--next" [routerLink]="['/daily-pose', next.id]">
+            <span>
+              <small>Next</small>
+              <strong>{{ next.name }}</strong>
+            </span>
+            <app-icon name="arrow-right" [size]="17" />
+          </a>
+        }
+      </nav>
+    </main>
+
+    <aside class="detail-side">
+      <div class="side-card">
+        <h2>Quick facts</h2>
+        <dl>
+          <div><dt>Category</dt><dd>{{ pose.category }}</dd></div>
+          <div><dt>Difficulty</dt><dd>{{ pose.difficulty }}</dd></div>
+          <div><dt>Target muscles</dt><dd>{{ pose.targetMuscles.join(', ') }}</dd></div>
+          <div><dt>Reps</dt><dd>{{ pose.reps }}</dd></div>
+          <div><dt>Duration</dt><dd>{{ pose.durationSeconds }} seconds</dd></div>
+          <div><dt>Sets</dt><dd>{{ pose.sets }}</dd></div>
+        </dl>
+      </div>
+
+      <div class="side-card side-card--lime">
+        <app-icon name="sparkles" [size]="22" />
+        <h2>Daily pose streak</h2>
+        <p>
+          This week you have completed {{ poseService.weekCompleted() }} of 7 daily poses. Consistency
+          matters more than intensity.
+        </p>
+        <a class="btn btn--dark btn--sm" routerLink="/daily-pose">Back to today</a>
+      </div>
+
+      <div class="side-card">
+        <h2>Need a different area?</h2>
+        <p>Browse every movement in the pose library and filter by the body area you want to train.</p>
+        <a class="btn btn--outline btn--sm" routerLink="/daily-pose">Open the library</a>
+      </div>
+    </aside>
+  </div>
+
+  <app-modal
+    [open]="timerOpen()"
+    [title]="pose.name + ' practice'"
+    subtitle="Follow your breathing and keep the movement controlled. Mark it complete when you finish."
+    size="sm"
+    (closed)="closePractice()"
+  >
+    <div class="practice-timer">
+      <app-timer
+        [total]="timerTotal()"
+        [remaining]="remaining()"
+        [label]="running() ? 'In progress' : 'Ready'"
+        [size]="230"
+      />
+
+      <div class="practice-timer__actions">
+        <button type="button" class="btn btn--dark" (click)="toggleTimer()">
+          <app-icon [name]="running() ? 'pause' : 'play'" [size]="16" />
+          {{ running() ? 'Pause' : remaining() === timerTotal() ? 'Start' : 'Resume' }}
+        </button>
+        <button type="button" class="btn btn--outline" (click)="resetTimer()">
+          <app-icon name="rotate-ccw" [size]="16" /> Reset
+        </button>
+      </div>
+
+      <div class="practice-timer__tips">
+        @for (tip of pose.postureTips.slice(0, 2); track tip) {
+          <span><app-icon name="check" [size]="13" /> {{ tip }}</span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn--primary btn--block"
+        [disabled]="completedToday()"
+        (click)="complete()"
+      >
+        <app-icon name="circle-check" [size]="17" />
+        {{ completedToday() ? 'Already logged today' : 'Mark complete' }}
+      </button>
+    </div>
+  </app-modal>
+} @else {
+  <div class="container section">
+    <app-empty-state
+      icon="search"
+      title="Pose not found"
+      message="We could not find that movement. It may have moved, or the link may be incomplete."
+    >
+      <a class="btn btn--primary" routerLink="/daily-pose">Browse every pose</a>
+    </app-empty-state>
+  </div>
+}

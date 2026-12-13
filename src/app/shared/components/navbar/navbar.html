@@ -1,0 +1,121 @@
+<header class="nav" [class.nav--scrolled]="scrolled()" [class.nav--open]="mobileOpen()">
+  <div class="container nav__inner">
+    <app-logo />
+
+    <nav class="nav__links" aria-label="Primary navigation">
+      @for (link of links; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: !!link.exact }"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenus()"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="nav__actions">
+      @if (auth.isAuthenticated()) {
+        <a class="nav__start" routerLink="/workouts">Start workout <app-icon name="arrow-up-right" [size]="15" /></a>
+
+        <div class="nav-account">
+          <button
+            type="button"
+            class="nav-account__trigger"
+            [attr.aria-expanded]="accountOpen()"
+            aria-haspopup="menu"
+            (click)="toggleAccount($event)"
+          >
+            <app-avatar [name]="auth.currentUser()!.fullName" [src]="auth.currentUser()?.avatar ?? null" [size]="34" />
+            <span class="nav-account__name">{{ firstName() }}</span>
+            <app-icon name="chevron-down" [size]="15" [class.is-open]="accountOpen()" />
+          </button>
+
+          @if (accountOpen()) {
+            <div class="nav-account__menu" role="menu" (click)="$event.stopPropagation()">
+              <div class="nav-account__header">
+                <app-avatar [name]="auth.currentUser()!.fullName" [src]="auth.currentUser()?.avatar ?? null" [size]="42" />
+                <div>
+                  <strong>{{ auth.currentUser()!.fullName }}</strong>
+                  <span>{{ planLabel() }}</span>
+                </div>
+              </div>
+              <div class="nav-account__links">
+                <a routerLink="/dashboard" role="menuitem" (click)="closeMenus()">
+                  <app-icon name="layout-dashboard" [size]="17" /> Dashboard
+                </a>
+                <a routerLink="/profile" role="menuitem" (click)="closeMenus()">
+                  <app-icon name="user-round" [size]="17" /> Profile
+                </a>
+                <a routerLink="/fitness-goals" role="menuitem" (click)="closeMenus()">
+                  <app-icon name="target" [size]="17" /> Fitness goals
+                </a>
+                <a routerLink="/membership" role="menuitem" (click)="closeMenus()">
+                  <app-icon name="crown" [size]="17" /> Membership
+                </a>
+              </div>
+              <button type="button" class="nav-account__logout" role="menuitem" (click)="logout()">
+                <app-icon name="log-out" [size]="17" /> Sign out
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a class="nav__login" routerLink="/login">Log in</a>
+        <a class="btn btn--dark btn--sm nav__signup" routerLink="/register">Sign up</a>
+      }
+
+      <button
+        type="button"
+        class="nav__burger"
+        [attr.aria-expanded]="mobileOpen()"
+        aria-controls="mobile-navigation"
+        [attr.aria-label]="mobileOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+        (click)="toggleMobile()"
+      >
+        <app-icon [name]="mobileOpen() ? 'x' : 'menu'" [size]="22" />
+      </button>
+    </div>
+  </div>
+
+  @if (mobileOpen()) {
+    <div class="nav__mobile" id="mobile-navigation">
+      <nav aria-label="Mobile navigation">
+        @for (link of links; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: !!link.exact }"
+            (click)="closeMenus()"
+          >
+            {{ link.label }}
+            <app-icon name="arrow-up-right" [size]="16" />
+          </a>
+        }
+      </nav>
+
+      <div class="nav__mobile-actions">
+        @if (auth.isAuthenticated()) {
+          <div class="nav__mobile-user">
+            <app-avatar [name]="auth.currentUser()!.fullName" [src]="auth.currentUser()?.avatar ?? null" [size]="44" />
+            <div>
+              <strong>{{ auth.currentUser()!.fullName }}</strong>
+              <span>{{ planLabel() }}</span>
+            </div>
+          </div>
+          <a class="btn btn--primary" routerLink="/dashboard" (click)="closeMenus()">Go to dashboard</a>
+          <div class="nav__mobile-grid">
+            <a class="btn btn--outline btn--sm" routerLink="/profile" (click)="closeMenus()">Profile</a>
+            <a class="btn btn--outline btn--sm" routerLink="/fitness-goals" (click)="closeMenus()">Goals</a>
+          </div>
+          <button type="button" class="nav__mobile-logout" (click)="logout()">Sign out</button>
+        } @else {
+          <a class="btn btn--outline" routerLink="/login" (click)="closeMenus()">Log in</a>
+          <a class="btn btn--primary" routerLink="/register" (click)="closeMenus()">Create account</a>
+        }
+      </div>
+    </div>
+  }
+</header>

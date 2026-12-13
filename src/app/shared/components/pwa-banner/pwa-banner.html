@@ -1,0 +1,55 @@
+@if (showUpdate()) {
+  <aside class="pwa-card" role="status" aria-live="polite">
+    <span class="pwa-card__icon"><app-icon name="rotate-ccw" [size]="18" /></span>
+
+    <div class="pwa-card__copy">
+      <strong>A fresh version is ready</strong>
+      <p>Refresh to pick up the latest workouts, fixes and improvements.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn--primary btn--sm pwa-card__action"
+      [disabled]="pwa.updating()"
+      (click)="pwa.refresh()"
+    >
+      {{ pwa.updating() ? 'Refreshing…' : 'Refresh' }}
+    </button>
+
+    <button
+      type="button"
+      class="pwa-card__close"
+      aria-label="Dismiss update notice"
+      (click)="dismissUpdate()"
+    >
+      <app-icon name="x" [size]="14" />
+    </button>
+  </aside>
+} @else if (showInstall()) {
+  <aside class="pwa-card pwa-card--install" aria-label="Install FitAtHome">
+    <span class="pwa-card__icon"><app-icon name="download" [size]="18" /></span>
+
+    <div class="pwa-card__copy">
+      <strong>Install FitAtHome</strong>
+      <p>Full-screen access that works offline — no app store needed.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn--primary btn--sm pwa-card__action"
+      [disabled]="pwa.installing()"
+      (click)="pwa.install()"
+    >
+      {{ pwa.installing() ? 'Installing…' : 'Install' }}
+    </button>
+
+    <button
+      type="button"
+      class="pwa-card__close"
+      aria-label="Dismiss install prompt"
+      (click)="pwa.dismissInstall()"
+    >
+      <app-icon name="x" [size]="14" />
+    </button>
+  </aside>
+}

@@ -1,0 +1,287 @@
+<header class="page-hero page-hero--soft">
+  <div class="container">
+    <div class="programs-hero">
+      <div>
+        <span class="eyebrow">Guided programs</span>
+        <h1 class="page-title">Stop deciding.<br />Start following.</h1>
+        <p class="page-lead">
+          A program removes the daily “what should I do?” question. Pick a focus, follow the weekly
+          schedule and let the structure carry you through the weeks when motivation dips.
+        </p>
+
+        <div class="page-hero__actions">
+          <a class="btn btn--dark" routerLink="/workouts">
+            Browse single workouts <app-icon name="dumbbell" [size]="17" />
+          </a>
+          <a class="btn btn--outline" routerLink="/fitness-goals">
+            Match a program to my goal
+          </a>
+        </div>
+      </div>
+
+      <div class="programs-hero__aside">
+        <div class="programs-hero__badge">
+          <app-icon name="calendar-days" [size]="20" />
+          <div>
+            <strong>{{ programs.length }} programs</strong>
+            <span>3 to 6 weeks each</span>
+          </div>
+        </div>
+        <div class="programs-hero__badge">
+          <app-icon name="repeat" [size]="20" />
+          <div>
+            <strong>3–5 sessions</strong>
+            <span>per week</span>
+          </div>
+        </div>
+        <div class="programs-hero__badge">
+          <app-icon name="shield-check" [size]="20" />
+          <div>
+            <strong>Home friendly</strong>
+            <span>No gym needed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+@if (activeProgram(); as active) {
+  <section class="section section--tight active-section">
+    <div class="container">
+      <div class="active-banner">
+        <div class="active-banner__icon"><app-icon name="zap" [size]="22" /></div>
+        <div class="active-banner__copy">
+          <span class="active-banner__label">Your active program</span>
+          <h2>{{ active.title }}</h2>
+          <p>
+            Week {{ activeWeek() }} of {{ active.durationWeeks }} · {{ active.sessionsPerWeek }} sessions
+            per week · {{ active.level }}
+          </p>
+        </div>
+        <div class="active-banner__actions">
+          @if (activeFirstWorkout(); as workout) {
+            <a class="btn btn--primary btn--sm" [routerLink]="['/workout-player', workout.id]">
+              <app-icon name="play" [size]="15" /> Start week {{ activeWeek() }}
+            </a>
+          }
+          <button type="button" class="btn btn--outline btn--sm" (click)="openPlan(active)">
+            View plan
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="programs-toolbar">
+      <div class="chip-row">
+        @for (item of levels; track item) {
+          <button
+            type="button"
+            class="chip-filter"
+            [class.is-active]="level() === item"
+            (click)="setLevel(item)"
+          >
+            {{ item === 'All' ? 'All levels' : item }}
+          </button>
+        }
+      </div>
+
+      <label class="programs-search">
+        <span class="sr-only">Search programs</span>
+        <app-icon name="search" [size]="16" />
+        <input
+          class="input"
+          type="search"
+          placeholder="Search programs…"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    @if (filtered().length > 0) {
+      <div class="program-grid">
+        @for (program of filtered(); track program.id; let index = $index) {
+          <article class="program-card">
+            <div class="program-card__media">
+              <div
+                class="program-card__image"
+                [style.background-image]="'url(' + program.image + ')'"
+                aria-hidden="true"
+              ></div>
+              <div class="program-card__shade" aria-hidden="true"></div>
+              <div class="program-card__media-top">
+                <span class="chip chip--glass">{{ program.level }}</span>
+                @if (isActive(program.id)) {
+                  <span class="chip chip--lime"><app-icon name="check" [size]="13" /> Active</span>
+                } @else {
+                  <span class="chip chip--glass">{{ program.durationWeeks }} weeks</span>
+                }
+              </div>
+              <div class="program-card__media-copy">
+                <span>{{ program.goal }}</span>
+                <strong>{{ program.title }}</strong>
+              </div>
+            </div>
+
+            <div class="program-card__body">
+              <p class="program-card__tagline">{{ program.tagline }}</p>
+              <p class="program-card__description">{{ program.description }}</p>
+
+              <div class="program-card__meta">
+                <span><app-icon name="calendar" [size]="14" /> {{ program.durationWeeks }} weeks</span>
+                <span><app-icon name="repeat" [size]="14" /> {{ program.sessionsPerWeek }}× / week</span>
+                <span><app-icon name="timer" [size]="14" /> 15–30 min</span>
+              </div>
+
+              <div class="program-card__focus">
+                @for (focus of program.focus; track focus) {
+                  <span class="chip chip--soft">{{ focus }}</span>
+                }
+              </div>
+
+              <div class="program-card__actions">
+                <button type="button" class="btn btn--dark btn--sm" (click)="openPlan(program)">
+                  View plan
+                </button>
+                <button type="button" class="btn btn--outline btn--sm" (click)="openPlan(program); startSelected()">
+                  {{ isActive(program.id) ? 'Manage program' : 'Start program' }}
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="programs-empty">
+        <app-icon name="search" [size]="26" />
+        <h2>No programs match</h2>
+        <p>Try a different level or a broader search term.</p>
+        <button type="button" class="btn btn--outline btn--sm" (click)="setLevel('All'); setQuery('')">
+          Clear filters
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section programs-cta">
+  <div class="container">
+    <div class="programs-cta__panel">
+      <div>
+        <span class="eyebrow eyebrow--lime">Prefer to freestyle?</span>
+        <h2>The library is always open.</h2>
+        <p>
+          Programs are a guide, not a rule. Pick any session from the library whenever your energy,
+          time or mood calls for something different.
+        </p>
+      </div>
+      <a class="btn btn--primary" routerLink="/workouts">
+        Explore every workout <app-icon name="arrow-up-right" [size]="17" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<app-modal
+  [open]="planOpen()"
+  [title]="selected()?.title ?? 'Program plan'"
+  [subtitle]="selected()?.tagline ?? ''"
+  size="lg"
+  (closed)="closePlan()"
+>
+  @if (selected(); as program) {
+    <div class="plan">
+      <div class="plan__summary">
+        <div class="plan__stats">
+          <div><span>Length</span><strong>{{ program.durationWeeks }} weeks</strong></div>
+          <div><span>Frequency</span><strong>{{ program.sessionsPerWeek }}× / week</strong></div>
+          <div><span>Level</span><strong>{{ program.level }}</strong></div>
+          <div><span>Focus</span><strong>{{ program.goal }}</strong></div>
+        </div>
+
+        <p class="plan__description">{{ program.description }}</p>
+
+        <div class="plan__highlights">
+          @for (highlight of program.highlights; track highlight) {
+            <span><app-icon name="check" [size]="14" /> {{ highlight }}</span>
+          }
+        </div>
+
+        <div class="plan__focus">
+          @for (item of program.focus; track item) {
+            <span class="chip chip--soft">{{ item }}</span>
+          }
+          @for (item of program.equipment; track item) {
+            <span class="chip chip--soft"><app-icon name="dumbbell" [size]="13" /> {{ item }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="plan__weeks">
+        <div class="plan__weeks-head">
+          <h3>Weekly schedule</h3>
+          @if (isSelectedActive()) {
+            <span class="chip chip--lime"><app-icon name="check" [size]="13" /> Active · week {{ activeWeek() }}</span>
+          }
+        </div>
+
+        @for (week of selectedWeeks(); track week.week) {
+          <div class="plan-week" [class.is-current]="isSelectedActive() && week.week === activeWeek()">
+            <button
+              type="button"
+              class="plan-week__toggle"
+              [attr.aria-expanded]="activePlanWeek() === week.week"
+              (click)="activePlanWeek.set(activePlanWeek() === week.week ? 0 : week.week)"
+            >
+              <span class="plan-week__number">Week {{ week.week }}</span>
+              <span>{{ week.workouts.length }} sessions</span>
+              <app-icon name="chevron-down" [size]="16" [class.is-open]="activePlanWeek() === week.week" />
+            </button>
+
+            @if (activePlanWeek() === week.week) {
+              <ol class="plan-week__sessions">
+                @for (workout of week.workouts; track $index) {
+                  <li>
+                    <a [routerLink]="['/workouts', workout.id]" (click)="closePlan()">
+                      <span
+                        class="plan-week__thumb"
+                        [style.background-image]="'url(' + workout.image + ')'"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="plan-week__copy">
+                        <strong>{{ workout.title }}</strong>
+                        <small>{{ workout.category }} · {{ workout.durationMinutes }} min</small>
+                      </span>
+                      <app-icon name="arrow-up-right" [size]="15" />
+                    </a>
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="plan__actions">
+        @if (isSelectedActive()) {
+          <button type="button" class="btn btn--outline" (click)="stopSelected()">
+            Remove active program
+          </button>
+          <a class="btn btn--primary" [routerLink]="['/workout-player', selectedWeeks()[0].workouts[0].id]" (click)="closePlan()">
+            Start first session <app-icon name="play" [size]="16" />
+          </a>
+        } @else {
+          <button type="button" class="btn btn--outline" (click)="closePlan()">Maybe later</button>
+          <button type="button" class="btn btn--primary" (click)="startSelected()">
+            Make this my program <app-icon name="check" [size]="16" />
+          </button>
+        }
+      </div>
+    </div>
+  }
+</app-modal>

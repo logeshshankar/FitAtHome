@@ -1,0 +1,34 @@
+<article class="wcard">
+  <a class="wcard__media" [routerLink]="['/workouts', workout().id]" [attr.aria-label]="'View ' + workout().title">
+    <span class="wcard__image" [style]="background()"></span>
+    <span class="wcard__top">
+      <span class="chip chip--glass">{{ workout().category }}</span>
+      @if (workout().isPremium) {
+        <span class="chip chip--lime wcard__premium"><app-icon name="crown" [size]="13" /> Premium</span>
+      }
+    </span>
+    <span class="wcard__time"><app-icon name="clock" [size]="14" /> {{ workout().durationMinutes }} min</span>
+  </a>
+
+  <div class="wcard__body">
+    <div class="wcard__meta">
+      <span [class]="'wcard__level ' + levelClass()">{{ workout().difficulty }}</span>
+      <span class="wcard__dot"></span>
+      <span>{{ exerciseCount() }} exercises</span>
+      <span class="wcard__dot"></span>
+      <span>{{ workout().calories }} cal</span>
+    </div>
+
+    <h3>
+      <a [routerLink]="['/workouts', workout().id]">{{ workout().title }}</a>
+    </h3>
+    <p>{{ workout().description }}</p>
+
+    <div class="wcard__footer">
+      <span class="wcard__muscles"><app-icon name="target" [size]="14" /> {{ muscles() }}</span>
+      <a class="wcard__link" [routerLink]="['/workouts', workout().id]" [attr.aria-label]="'Open ' + workout().title">
+        View <app-icon name="arrow-up-right" [size]="15" />
+      </a>
+    </div>
+  </div>
+</article>

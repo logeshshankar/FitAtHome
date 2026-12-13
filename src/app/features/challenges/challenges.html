@@ -1,0 +1,273 @@
+<header class="page-hero page-hero--soft">
+  <div class="container">
+    <div class="challenges-hero">
+      <div>
+        <span class="eyebrow">Daily challenges</span>
+        <h1 class="page-title">One small win, every day.</h1>
+        <p class="page-lead">
+          A single challenge is selected for each date, so the whole community is working on the same
+          movement. Finish it to build your streak and collect badges along the way.
+        </p>
+
+        <div class="page-hero__actions">
+          <button type="button" class="btn btn--primary" (click)="openChallenge(today())">
+            <app-icon [name]="isCompletedToday() ? 'circle-check' : 'play'" [size]="17" />
+            {{ isCompletedToday() ? 'Review today’s challenge' : 'Start today’s challenge' }}
+          </button>
+          <a class="btn btn--outline" routerLink="/daily-pose">
+            <app-icon name="sparkles" [size]="16" /> Daily pose instead
+          </a>
+        </div>
+      </div>
+
+      <div class="challenges-hero__stats">
+        <div>
+          <span>Current streak</span>
+          <strong>{{ streak() }}<small> {{ streak() === 1 ? 'day' : 'days' }}</small></strong>
+        </div>
+        <div>
+          <span>This week</span>
+          <strong>{{ weekCompleted() }}<small>/7</small></strong>
+        </div>
+        <div>
+          <span>All time</span>
+          <strong>{{ completedCount() }}<small> done</small></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="today-challenge" [class.today-challenge--done]="isCompletedToday()">
+      <div class="today-challenge__media">
+        <div
+          class="today-challenge__image"
+          [style.background-image]="'url(' + todayImage() + ')'"
+          aria-hidden="true"
+        ></div>
+        <div class="today-challenge__shade" aria-hidden="true"></div>
+        <div class="today-challenge__media-top">
+          <span class="chip chip--glass"><span class="badge-dot"></span> Today</span>
+          <span class="chip chip--glass">{{ today().difficulty }}</span>
+        </div>
+        <div class="today-challenge__media-copy">
+          <span>{{ today().targetLabel }}</span>
+          <strong>{{ today().shortTitle }}</strong>
+        </div>
+      </div>
+
+      <div class="today-challenge__body">
+        <div class="today-challenge__head">
+          <span class="eyebrow">Today’s challenge</span>
+          @if (isCompletedToday()) {
+            <span class="chip chip--lime"><app-icon name="check-check" [size]="14" /> Completed</span>
+          }
+        </div>
+
+        <h2>{{ today().title }}</h2>
+        <p>{{ today().description }}</p>
+
+        <div class="today-challenge__facts">
+          <div><span>Target</span><strong>{{ today().targetLabel }}</strong></div>
+          <div><span>Sets</span><strong>{{ today().sets }}</strong></div>
+          <div><span>Timer</span><strong>{{ todayClock() }}</strong></div>
+          <div><span>Est. burn</span><strong>{{ today().calories }} cal</strong></div>
+        </div>
+
+        <div class="today-challenge__reward">
+          <span class="today-challenge__reward-icon"><app-icon name="trophy" [size]="18" /></span>
+          <div>
+            <strong>{{ today().badgeLabel }}</strong>
+            <span>Badge reward for completing the challenge</span>
+          </div>
+          @if (completedToday(); as completion) {
+            <span class="today-challenge__done-time">
+              Logged {{ completion.durationSeconds }}s
+            </span>
+          }
+        </div>
+
+        <button type="button" class="btn btn--primary btn--block" (click)="openChallenge(today())">
+          <app-icon [name]="isCompletedToday() ? 'eye' : 'play'" [size]="17" />
+          {{ isCompletedToday() ? 'View challenge details' : 'Start challenge timer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="week-panel">
+      <div class="week-panel__head">
+        <div>
+          <span class="eyebrow">Last seven days</span>
+          <h2>Your challenge rhythm</h2>
+        </div>
+        <span class="chip chip--soft"><app-icon name="calendar-days" [size]="14" /> {{ weekCompleted() }} of 7 complete</span>
+      </div>
+
+      <div class="week-panel__days">
+        @for (day of week(); track day.dateKey) {
+          <div
+            class="week-day"
+            [class.is-today]="day.isToday"
+            [class.is-done]="day.completed"
+            [attr.aria-label]="day.dayShort + ': ' + day.challenge.shortTitle + (day.completed ? ' — completed' : '')"
+          >
+            <span class="week-day__label">{{ day.dayShort }}</span>
+            <span class="week-day__dot">
+              @if (day.completed) {
+                <app-icon name="check" [size]="12" />
+              } @else {
+                {{ day.date.getDate() }}
+              }
+            </span>
+            <strong>{{ day.challenge.shortTitle }}</strong>
+            <small>{{ day.challenge.targetLabel }}</small>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="badges-panel">
+      <div class="badges-panel__copy">
+        <span class="eyebrow">Challenge milestones</span>
+        <h2>Build the streak, collect the proof.</h2>
+        <p>
+          Every completed challenge counts towards consistency badges. Keep showing up — the reward
+          is the habit, but the badges are nice too.
+        </p>
+      </div>
+
+      <div class="badges-panel__list">
+        @for (item of challengeBadges(); track item.badge.id) {
+          <div class="badge-progress" [class.is-earned]="item.earned">
+            <span class="badge-progress__icon">
+              <app-icon [name]="item.earned ? item.badge.icon : 'lock'" [size]="18" />
+            </span>
+            <div class="badge-progress__copy">
+              <strong>{{ item.badge.title }}</strong>
+              <span>{{ item.badge.description }}</span>
+              <div class="progress-track">
+                <span [style.width.%]="(item.progress / item.badge.target) * 100"></span>
+              </div>
+            </div>
+            <span class="badge-progress__count">{{ item.progress }}/{{ item.badge.target }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section library">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head__copy">
+        <span class="eyebrow">Challenge library</span>
+        <h2 class="section-title">What is in rotation.</h2>
+        <p class="section-sub">
+          These challenges rotate deterministically through the calendar. Preview any of them, but
+          only the scheduled challenge for today counts.
+        </p>
+      </div>
+      <span class="chip chip--soft"><app-icon name="list-checks" [size]="15" /> {{ library().length }} challenges</span>
+    </div>
+
+    <div class="challenge-grid">
+      @for (challenge of library(); track challenge.id) {
+        <app-challenge-card
+          [challenge]="challenge"
+          [isToday]="challenge.id === today().id"
+          [completed]="challenge.id === today().id && isCompletedToday()"
+          (selected)="openChallenge(challenge)"
+        />
+      }
+    </div>
+  </div>
+</section>
+
+<app-modal
+  [open]="modalOpen()"
+  [title]="selected()?.title ?? 'Challenge'"
+  [subtitle]="selected()?.targetLabel ?? ''"
+  size="md"
+  (closed)="closeChallenge()"
+>
+  @if (selected(); as challenge) {
+    <div class="challenge-modal">
+      @if (!isSelectedToday()) {
+        <div class="challenge-modal__notice">
+          <app-icon name="info" [size]="17" />
+          <p>
+            This challenge is not scheduled for today. You can preview the routine, but only
+            today’s challenge counts towards your streak.
+          </p>
+        </div>
+      }
+
+      <p>{{ challenge.description }}</p>
+
+      <div class="challenge-modal__timer">
+        <app-timer
+          [total]="challenge.durationSeconds"
+          [remaining]="remaining()"
+          [label]="running() ? 'Challenge timer' : timerDone() ? 'Time complete' : 'Ready'"
+          [size]="220"
+        />
+
+        <div class="challenge-modal__timer-actions">
+          <button type="button" class="btn btn--dark btn--sm" (click)="toggleTimer()">
+            <app-icon [name]="running() ? 'pause' : 'play'" [size]="16" />
+            {{ running() ? 'Pause' : remaining() === 0 ? 'Restart' : 'Start timer' }}
+          </button>
+          <button type="button" class="btn btn--outline btn--sm" (click)="resetTimer()">
+            <app-icon name="rotate-ccw" [size]="15" /> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="challenge-modal__grid">
+        <div>
+          <h3>How to scale it</h3>
+          <ul>
+            @for (item of challenge.modifications; track item) {
+              <li><app-icon name="check" [size]="13" /> {{ item }}</li>
+            }
+          </ul>
+        </div>
+        <div>
+          <h3>Quick tips</h3>
+          <ul>
+            @for (item of challenge.tips; track item) {
+              <li><app-icon name="sparkle" [size]="13" /> {{ item }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      @if (isSelectedToday()) {
+        <button
+          type="button"
+          class="btn btn--primary btn--block"
+          [disabled]="selectedCompleted()"
+          (click)="completeSelected()"
+        >
+          <app-icon name="circle-check" [size]="17" />
+          {{ selectedCompleted() ? 'Already completed today' : 'Mark today’s challenge complete' }}
+        </button>
+      } @else {
+        <button type="button" class="btn btn--outline btn--block" (click)="openChallenge(today())">
+          Go to today’s challenge <app-icon name="arrow-right" [size]="16" />
+        </button>
+      }
+    </div>
+  }
+</app-modal>

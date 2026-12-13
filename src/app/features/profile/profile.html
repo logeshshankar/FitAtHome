@@ -1,0 +1,334 @@
+@if (user(); as user) {
+  <header class="page-hero page-hero--soft">
+    <div class="container">
+      <div class="profile-hero">
+        <div class="profile-hero__identity">
+          <div class="profile-hero__avatar">
+            <app-avatar [name]="user.fullName" [src]="user.avatar" [size]="84" />
+            <span class="profile-hero__plan" [class.is-premium]="auth.isPremium()">
+              <app-icon [name]="auth.isPremium() ? 'crown' : 'leaf'" [size]="12" />
+              {{ auth.isPremium() ? 'Premium' : 'Free' }}
+            </span>
+          </div>
+
+          <div>
+            <span class="eyebrow">Your profile</span>
+            <h1 class="page-title">{{ user.fullName }}</h1>
+            <p class="page-lead">
+              Keep your details current so recommendations, difficulty and session length match
+              where you are right now.
+            </p>
+          </div>
+        </div>
+
+        <div class="profile-hero__stats">
+          <div><strong>{{ joinedLabel() }}</strong><span>Member since</span></div>
+          <div><strong>{{ activityCount() }}</strong><span>Activities logged</span></div>
+          <div><strong>{{ earnedCount() }}</strong><span>Badges earned</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="container profile-layout">
+      <div class="profile-main">
+        <form class="panel" [formGroup]="form" (ngSubmit)="saveProfile()">
+          <div class="panel__head">
+            <div>
+              <h2>Account details</h2>
+              <p>Used across your dashboard, recommendations and member card.</p>
+            </div>
+            @if (savedAt()) {
+              <span class="chip chip--lime"><app-icon name="check" [size]="13" /> Saved {{ savedAt() }}</span>
+            }
+          </div>
+
+          <div class="avatar-row">
+            <div class="avatar-row__preview">
+              <app-avatar [name]="user.fullName" [src]="user.avatar" [size]="72" />
+            </div>
+            <div class="avatar-row__copy">
+              <strong>Profile photo</strong>
+              <span>Square images work best. JPG, PNG or WebP up to 2.5 MB.</span>
+              <div class="avatar-row__actions">
+                <label class="btn btn--outline btn--sm">
+                  <app-icon name="camera" [size]="15" />
+                  {{ uploading() ? 'Reading…' : user.avatar ? 'Change photo' : 'Upload photo' }}
+                  <input
+                    class="sr-only"
+                    type="file"
+                    accept="image/*"
+                    [disabled]="uploading()"
+                    (change)="onFileSelected($event)"
+                  />
+                </label>
+                @if (user.avatar) {
+                  <button type="button" class="btn btn--outline btn--sm" (click)="removeAvatar()">
+                    <app-icon name="trash" [size]="14" /> Remove
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label class="field__label" for="fullName">Full name</label>
+              <input
+                id="fullName"
+                class="input"
+                type="text"
+                formControlName="fullName"
+                autocomplete="name"
+                [class.is-invalid]="showError('fullName')"
+              />
+              @if (showError('fullName')) {
+                <span class="field__error">Enter your name (at least 2 characters).</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="email">Email address</label>
+              <input
+                id="email"
+                class="input"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                [class.is-invalid]="showError('email')"
+              />
+              @if (showError('email')) {
+                <span class="field__error">Enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="age">Age</label>
+              <input
+                id="age"
+                class="input"
+                type="number"
+                formControlName="age"
+                min="13"
+                max="100"
+                placeholder="Optional"
+                [class.is-invalid]="showError('age')"
+              />
+              @if (showError('age')) {
+                <span class="field__error">Enter an age between 13 and 100.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="height">Height (cm)</label>
+              <input
+                id="height"
+                class="input"
+                type="number"
+                formControlName="heightCm"
+                min="120"
+                max="230"
+                placeholder="Optional"
+                [class.is-invalid]="showError('heightCm')"
+              />
+              @if (showError('heightCm')) {
+                <span class="field__error">Enter a height between 120 and 230 cm.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="weight">Weight (kg)</label>
+              <input
+                id="weight"
+                class="input"
+                type="number"
+                formControlName="weightKg"
+                min="35"
+                max="250"
+                placeholder="Optional"
+                [class.is-invalid]="showError('weightKg')"
+              />
+              @if (showError('weightKg')) {
+                <span class="field__error">Enter a weight between 35 and 250 kg.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="experience">Experience level</label>
+              <select id="experience" class="select" formControlName="experience">
+                @for (level of experiences; track level) {
+                  <option [value]="level">{{ level }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field span-2">
+              <label class="field__label" for="goal">Primary fitness goal</label>
+              <select id="goal" class="select" formControlName="goal">
+                @for (goal of goals; track goal.value) {
+                  <option [value]="goal.value">{{ goal.title }} — {{ goal.description }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn--outline" (click)="resetForm()">Discard changes</button>
+            <button type="submit" class="btn btn--primary" [disabled]="saving()">
+              @if (saving()) {
+                Saving…
+              } @else {
+                <app-icon name="save" [size]="17" /> Save profile
+              }
+            </button>
+          </div>
+        </form>
+
+        <form class="panel" [formGroup]="preferenceForm">
+          <div class="panel__head">
+            <div>
+              <h2>Notifications</h2>
+              <p>Gentle nudges only. No noise, no guilt trips.</p>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span class="toggle-row__copy">
+                <strong>Daily pose reminder</strong>
+                <span>A short email when a new pose is ready.</span>
+              </span>
+              <input type="checkbox" class="toggle-row__input" formControlName="emailReminders" />
+              <span class="toggle-row__switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-row__copy">
+                <strong>Weekly summary</strong>
+                <span>Your minutes, streaks and badges every Sunday.</span>
+              </span>
+              <input type="checkbox" class="toggle-row__input" formControlName="weeklySummary" />
+              <span class="toggle-row__switch" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn--dark" (click)="savePreferences()">
+              <app-icon name="check" [size]="16" /> Save preferences
+            </button>
+          </div>
+        </form>
+
+        <div class="panel danger-panel">
+          <div class="panel__head">
+            <div>
+              <h2>Activity history</h2>
+              <p>
+                Clearing history removes every workout, pose and challenge record from this device,
+                along with streaks and badges.
+              </p>
+            </div>
+            <span class="chip chip--soft">{{ activityCount() }} records</span>
+          </div>
+
+          <div class="danger-panel__row">
+            <div>
+              <strong>Start fresh</strong>
+              <p>This cannot be undone. Your account details stay exactly as they are.</p>
+            </div>
+            <button type="button" class="btn btn--outline danger-panel__btn" (click)="clearOpen.set(true)">
+              <app-icon name="trash" [size]="15" /> Clear history
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="profile-side">
+        <div class="member-card">
+          <div class="member-card__top">
+            <span class="member-card__logo">FIT<span>@</span>HOME</span>
+            <span class="member-card__plan">{{ auth.isPremium() ? 'Premium' : 'Free' }}</span>
+          </div>
+
+          <div class="member-card__identity">
+            <app-avatar [name]="user.fullName" [src]="user.avatar" [size]="46" />
+            <div>
+              <strong>{{ user.fullName }}</strong>
+              <span>{{ user.email }}</span>
+            </div>
+          </div>
+
+          <div class="member-card__stats">
+            <div><span>Member since</span><strong>{{ joinedLabel() }}</strong></div>
+            <div><span>Goal</span><strong>{{ user.goal }}</strong></div>
+          </div>
+
+          @if (auth.isPremium()) {
+            <div class="member-card__premium">
+              <app-icon name="crown" [size]="16" />
+              <span>All programs, analytics and premium challenges unlocked.</span>
+            </div>
+          } @else {
+            <a class="btn btn--primary btn--sm btn--block" routerLink="/membership">
+              Upgrade to Premium <app-icon name="arrow-up-right" [size]="15" />
+            </a>
+          }
+        </div>
+
+        <div class="side-panel">
+          <h2>Your snapshot</h2>
+          <dl class="snapshot">
+            <div><dt>Experience</dt><dd>{{ user.experience }}</dd></div>
+            <div><dt>Preferred session</dt><dd>{{ user.preferredDuration }} minutes</dd></div>
+            <div><dt>Height</dt><dd>{{ user.heightCm ? user.heightCm + ' cm' : 'Not set' }}</dd></div>
+            <div><dt>Weight</dt><dd>{{ user.weightKg ? user.weightKg + ' kg' : 'Not set' }}</dd></div>
+            <div><dt>Age</dt><dd>{{ user.age ?? 'Not set' }}</dd></div>
+          </dl>
+          <a class="side-panel__link" routerLink="/fitness-goals">
+            Refine my goal <app-icon name="arrow-right" [size]="14" />
+          </a>
+        </div>
+
+        <div class="side-panel side-panel--tip">
+          <span class="side-panel__icon"><app-icon name="shield-check" [size]="18" /></span>
+          <h2>Your data stays here</h2>
+          <p>
+            Your profile and workout history are saved in this browser's local storage. There is no
+            server account, no payment details and nothing shared with anyone.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <app-modal
+    [open]="clearOpen()"
+    title="Clear all activity history?"
+    subtitle="Workouts, poses, challenges, streaks and badges will be removed from this device."
+    size="sm"
+    (closed)="clearOpen.set(false)"
+  >
+    <div class="clear-modal">
+      <p>
+        This cannot be undone. If you only want a fresh start on your plan, update your goal instead
+        — your history will stay intact.
+      </p>
+      <div class="clear-modal__actions">
+        <button type="button" class="btn btn--outline" (click)="clearOpen.set(false)">Keep my history</button>
+        <button type="button" class="btn btn--dark" (click)="confirmClearHistory()">
+          Yes, clear everything
+        </button>
+      </div>
+    </div>
+  </app-modal>
+} @else {
+  <div class="container section">
+    <div class="profile-logged-out">
+      <app-icon name="lock" [size]="28" />
+      <h1>You are signed out</h1>
+      <p>Log in to view and update your profile.</p>
+      <a class="btn btn--primary" routerLink="/login">Log in</a>
+    </div>
+  </div>
+}

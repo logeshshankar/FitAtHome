@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# FitAtHome is a single-page application. Every route is publicly readable.
